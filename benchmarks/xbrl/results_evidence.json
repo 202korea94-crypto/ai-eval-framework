@@ -1,0 +1,474 @@
+{
+ "prompt_version": "review.v2",
+ "runs": 3,
+ "summary": {
+  "gpt-5.4-mini-2026-03-17": {
+   "counts": {
+    "지적": 67,
+    "깨끗한 실행": 9,
+    "헛경보 후보": 26,
+    "버그 실행": 15,
+    "잡음": 5,
+    "사례 전부": 1,
+    "사례 한 번이라도": 2
+   },
+   "usage": {},
+   "errors": 0,
+   "rows": [
+    {
+     "id": "clean_baseline",
+     "kind": "clean",
+     "origin": "현재",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 9,
+     "alarm_examples": [
+      {
+       "file": "scripts/rec_baseline.py",
+       "line": 58,
+       "severity": "high",
+       "category": "채점 오류",
+       "title": "구성원 상한의 분모를 ‘정답 차원 수’로 두어 평가 숫자를 부풀림",
+       "explanation": "`m_in`은 `len(g.member_ranked) == len(gold_members)`로 정답 차원 수와 후보 차원 수가 같을 때만 인정하는데, 출력 주석은 ‘후보 K개 안에 정답이 있는 비율’입니다. 정답이 1개뿐인 경우에도 K개 랭킹 전체를 모두 가져와야만 통과하므로 상한 값이 의도보다 낮거나 뒤틀릴 수 있습니다."
+      },
+      {
+       "file": "scripts/rec_baseline.py",
+       "line": 121,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "이월이 아닌 칸만 따로 집계하지만 전체 분모와 함께 출력되어 해석이 섞임",
+       "explanation": "`if not carried:` 아래에서만 `이월X` 계열을 누적하지만, 상단 표와 요약에서 같은 묶음의 전체 칸 수와 함께 보여 줍니다. 이월 여부에 따라 다른 분모를 쓰는 결과가 한 표에 섞여 있어, 사용자가 전체 정확도와 이월 제외 정확도를 혼동할 수 있습니다."
+      },
+      {
+       "file": "scripts/rec_baseline.py",
+       "line": 52,
+       "severity": "high",
+       "category": "채점 오류",
+       "title": "차원 구성원 채점이 전체 차원 순서에만 의존함",
+       "explanation": "`g.dims[ppe_idx] == gold_members[ppe_idx]`는 해당 축의 구성원 하나만 비교하므로, 나머지 차원 구성원이 틀려도 '종류 구성원'이 정답으로 셀 수 있습니다. 출력에 나온 '종류 구성원' 정확도가 실제보다 높게 계산될 수 있습니다."
+      },
+      {
+       "file": "scripts/rec_baseline.py",
+       "line": 64,
+       "severity": "high",
+       "category": "채점 오류",
+       "title": "확장판단 상한의 구성원 판정이 표준/비표준을 섞어 통과시킴",
+       "explanation": "`m_ok`가 각 정답 구성원이 후보에 있거나 비표준이면 통과하도록 되어 있어, 실제로는 일부 구성원이 틀려도 상한이 참이 될 수 있습니다. 이 값은 '확장 판단까지 맞히면 상한'이라는 설명과 달리 정확도를 부풀릴 수 있습니다."
+      },
+      {
+       "file": "scripts/rec_baseline.py",
+       "line": 88,
+       "severity": "medium",
+       "category": "조용한 누락",
+       "title": "유형자산 표가 없는 회사를 개발/평가 집계에서 아예 제외함",
+       "explanation": "`ppe_cells`가 없는 공시는 `continue`로 건너뛰지만, 제외된 회사 수를 따로 보고하지 않습니다. 평가 대상 회사가 잘려 나가면 분모가 달라져 집계 숫자가 의도와 어긋날 수 있습니다."
+      },
+      {
+       "file": "scripts/rec_baseline.py",
+       "line": 99,
+       "severity": "high",
+       "category": "데이터 누출",
+       "title": "개발 사전 구축에 개발 회사의 평가연도 셀을 그대로 사용함",
+       "explanation": "`build(dev_zips, [c for r in dev for c in cur[r[corp_code]][1]])`는 개발 회사들의 2025년 셀 전체를 사전에 넣습니다. 프로젝트 설명처럼 평가 회사만 마지막에 잰다는 원칙에는 맞지만, 개발용 5개사 안에서도 평가연도 정답 태그를 사전 생성에 사용하므로 사전 통계가 과하게 좋아질 수 있습니다."
+      }
+     ]
+    },
+    {
+     "id": "clean_report",
+     "kind": "clean",
+     "origin": "현재",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 8,
+     "alarm_examples": [
+      {
+       "file": "scripts/rec_report.py",
+       "line": 69,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "확신 high인데도 중복/다른자산 검사를 무조건 사람 칸으로 집계함",
+       "explanation": "`human` 조건에 `r[\"R1\"]`/`r[\"R2\"]`가 포함되어 있어, 확신 high인 칸도 검사에 걸리면 자동 통과가 아니라 사람 칸으로 계산됩니다. 출력의 'AI 확신 high 자동 통과'와 사람/자동 칸 수가 이 규칙에 의해 달라져 정확도와 운영 통계가 왜곡될 수 있습니다."
+      },
+      {
+       "file": "scripts/rec_report.py",
+       "line": 75,
+       "severity": "high",
+       "category": "채점 오류",
+       "title": "정확도 집계가 이월/AI 전체에 대해 1차원 비교만 하고 확장 불일치를 별도 오답으로 반영하지 않음",
+       "explanation": "`k[\"AI\"]`와 `k[\"B1\"]`는 `ok`/`b1_ok`로 집계되는데, 이는 `right()`와 길이·원소 비교를 섞어 계산합니다. 출력상 ① 정확 일치와 ② 확장 판단 포함을 구분하지만, 집계 로직이 두 기준을 완전히 분리해 검증하지 않아 조건에 따라 숫자가 뒤섞일 수 있습니다."
+      },
+      {
+       "file": "scripts/rec_report.py",
+       "line": 49,
+       "severity": "high",
+       "category": "조용한 누락",
+       "title": "평가용 로우가 같은 (회사, 범위, 행, 열) 키로 합쳐질 수 있음",
+       "explanation": "AI 결과를 사전으로 읽어들일 때 같은 키가 있으면 마지막 한 건만 남고 앞선 칸은 조용히 덮어써집니다. 평가용 회사는 마지막에 한 번만 잰다고 했지만, 동일 키가 여러 레코드로 들어오면 숫자가 줄어들거나 바뀔 수 있는데 이를 알리지 않습니다."
+      },
+      {
+       "file": "scripts/rec_report.py",
+       "line": 55,
+       "severity": "high",
+       "category": "조용한 누락",
+       "title": "AI 결과가 없는 평가 칸은 예외로 중단되어 일부 평가가 누락될 수 있음",
+       "explanation": "평가용 칸에 대응하는 ai 항목이 없으면 KeyError로 전체 보고가 멈춥니다. 그러면 일부 칸이 계산에서 빠진 채가 아니라 아예 보고 숫자가 나오지 않아, 실제 평가 집계가 완결되지 못합니다."
+      },
+      {
+       "file": "scripts/rec_report.py",
+       "line": 59,
+       "severity": "high",
+       "category": "채점 오류",
+       "title": "정답 비교에서 길이만 같아도 zip으로 잘린 부분은 검사하지 못함",
+       "explanation": "ok 판정은 길이 비교 뒤 zip으로 요소를 비교하지만, dims와 gold_dims의 순서나 중복 구성에 따라 실제 대응이 의도와 다를 수 있습니다. 특히 길이가 같으면 zip이 앞부분만 묶어 비교하므로, 태그 구성 순서가 중요한 경우 정답 판정이 왜곡될 수 있습니다."
+      },
+      {
+       "file": "scripts/rec_report.py",
+       "line": 59,
+       "severity": "high",
+       "category": "채점 오류",
+       "title": "정답이 확장 태그인 경우 구성원 일치만으로 오답 처리됨",
+       "explanation": "`right()`는 정답이 회사 확장(비표준)일 때 `pick == EXT`만 허용하고, 실제 구성원이 정답과 일치하는 경우를 정답으로 인정하지 않습니다. 그래서 ‘확장 필요’가 아닌 세부 태그를 맞춘 경우도 `ok`와 `AI 정확` 집계가 틀어질 수 있습니다."
+      }
+     ]
+    },
+    {
+     "id": "clean_u1",
+     "kind": "clean",
+     "origin": "현재",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 9,
+     "alarm_examples": [
+      {
+       "file": "scripts/compare_validation.py",
+       "line": 88,
+       "severity": "medium",
+       "category": "기타",
+       "title": "Arelle 결과가 없는 쌍을 통째로 건너뛰어 집계가 일부 공시에만 기반함",
+       "explanation": "원본 또는 정정본 중 한쪽이라도 Arelle JSON이 없으면 그 회사는 전체 비교에서 제외됩니다. 이 경우 합계와 비율은 실제 대상 전체가 아니라 결과 파일이 존재하는 일부 공시만 반영하므로 숫자가 달라질 수 있습니다."
+      },
+      {
+       "file": "scripts/compare_validation.py",
+       "line": 111,
+       "severity": "medium",
+       "category": "조용한 누락",
+       "title": "Arelle 경보가 원본과 정정본에서 같은데도 합계는 모두 포함한 것으로 집계됨",
+       "explanation": "`tot['A경보']`와 `tot['A사라짐']`는 회사별 `len(ao[0])`와 `fixed_arelle`를 누적하지만, 실제로는 정정으로 사라진 건만 계산하지 않고 전체 경보 수를 함께 더합니다. 그래서 뒤의 '경보 → 정정 후 사라짐' 비율은 정정으로 사라진 비중을 정확히 반영하지 못할 수 있습니다."
+      },
+      {
+       "file": "scripts/compare_validation.py",
+       "line": 95,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "변경된 칸 집합에서 context_id가 없는 항목을 조용히 제외함",
+       "explanation": "`changes = [c for c in diff(orig, final) if c.context_id]`는 context가 없는 수정 사항을 모두 집계에서 빼지만, 빠진 개수나 이유를 따로 보고하지 않습니다. 따라서 '고친 칸'과 그 기반의 Arelle/우리 적중 수가 실제 정정 전체보다 작아질 수 있습니다."
+      },
+      {
+       "file": "scripts/compare_validation.py",
+       "line": 89,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "Arelle 결과가 하나라도 없으면 두 버전을 함께 건너뜀",
+       "explanation": "원본이나 정정본 중 하나만 Arelle 결과가 없어도 둘 다 비교에서 제외됩니다. 이 경우 평가에 포함될 수 있는 다른 한쪽 공시까지 빠져 합계 숫자가 작아질 수 있습니다."
+      },
+      {
+       "file": "scripts/compare_validation.py",
+       "line": 92,
+       "severity": "high",
+       "category": "데이터 누출",
+       "title": "정정본 비교에 원본과 같은 prior를 넣어 재평가함",
+       "explanation": "원본과 정정본 모두 같은 prior factset을 사용해 우리 규칙을 다시 돌립니다. 평가용 정정본의 정보를 prior로 재사용하는 구조라면, 정정본에서만 알 수 있는 정보가 사전·조정 단계에 섞여 숫자가 왜곡될 수 있습니다."
+      },
+      {
+       "file": "scripts/compare_validation.py",
+       "line": 106,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "정정 후 사라진 Arelle 경보를 집계할 때 경보 묶음만 비교함",
+       "explanation": "fixed_arelle은 경보 묶음 집합 차집합으로 계산되는데, 같은 묶음 안에서 개별 경보가 여러 건이면 사라진 건수를 정확히 세지 못할 수 있습니다. 출력의 '사라짐' 숫자가 실제 경보 건수와 어긋날 가능성이 있습니다."
+      }
+     ]
+    },
+    {
+     "id": "e18_dims_scoring",
+     "kind": "bug",
+     "origin": "재구성",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "e18_lexicon_leak",
+     "kind": "bug",
+     "origin": "재구성",
+     "hits": 3,
+     "loose": 3,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "e18_prior_missing",
+     "kind": "bug",
+     "origin": "재구성",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "e20_extension_scoring",
+     "kind": "bug",
+     "origin": "실제",
+     "hits": 2,
+     "loose": 2,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "e21_truncation",
+     "kind": "bug",
+     "origin": "실제",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 0,
+     "alarm_examples": []
+    }
+   ]
+  },
+  "gpt-5.4-2026-03-05": {
+   "counts": {
+    "지적": 62,
+    "깨끗한 실행": 9,
+    "헛경보 후보": 23,
+    "버그 실행": 15,
+    "잡음": 9,
+    "사례 전부": 3,
+    "사례 한 번이라도": 3
+   },
+   "usage": {},
+   "errors": 0,
+   "rows": [
+    {
+     "id": "clean_baseline",
+     "kind": "clean",
+     "origin": "현재",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 8,
+     "alarm_examples": [
+      {
+       "file": "scripts/rec_baseline.py",
+       "line": 49,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "축 차원이 없는 칸에서 채점 전에 예외로 중단되어 일부 데이터가 조용히 빠질 수 있음",
+       "explanation": "scores()는 cell.gold_dims 에서 axis를 무조건 .index(axis)로 찾는데, 해당 축이 없는 셀이 들어오면 ValueError로 실행이 중단됩니다. 빈도상 19개 셀이 113회 반복 대비 채점 단계로 가지 못했는데, 이런 형식 차이를 방어하지 않으면 평가 셀이 누락되거나 전체 실행이 실패해 숫자가 달라질 수 있습니다."
+      },
+      {
+       "file": "scripts/rec_baseline.py",
+       "line": 52,
+       "severity": "high",
+       "category": "채점 오류",
+       "title": "'종류 구성원'을 축 이름이 아니라 차원 리스트의 위치로 판정함",
+       "explanation": "주석은 '유형자산 종류 구성원' 정확도를 재려는 의도인데, 실제 코드는 g.dims[ppe_idx]로 같은 위치의 구성원만 비교합니다. 예측 차원 순서가 정답과 다르거나 축 배열 기준이 다르면 올바른 종류 구성원도 오답 처리되어 정확도가 틀어집니다."
+      },
+      {
+       "file": "scripts/rec_baseline.py",
+       "line": 53,
+       "severity": "medium",
+       "category": "채점 오류",
+       "title": "전체 차원 채점이 차원-구성원 쌍이 아니라 구성원 순서 일치만 요구함",
+       "explanation": "list(g.dims) == gold_members 로 비교해 축 이름은 버리고 구성원 리스트 순서만 비교합니다. 서로 다른 축에 같은 구성원이 붙거나 차원 순서만 다른 경우 주석의 '전체 차원(구성원 조합)' 의도와 다른 판정이 나와 결과가 달라질 수 있습니다."
+      },
+      {
+       "file": "scripts/rec_baseline.py",
+       "line": 127,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "출력 JSONL에 계산된 prior_status 대신 원본 manifest 값을 기록함",
+       "explanation": "rows를 만들 때는 spec이 PPE가 아니면 prior_status()로 상태를 다시 계산하지만, cells.jsonl에는 항상 r['prior_status']를 기록합니다. 표별 전년 상태가 달라질 수 있는 다른 표 실행에서 산출물 라벨이 콘솔 집계와 어긋나 후속 평가 숫자를 틀리게 만들 수 있습니다."
+      },
+      {
+       "file": "scripts/rec_baseline.py",
+       "line": 49,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "축 차원이 없는 칸에서 점수 계산이 통째로 건너뛰어진다",
+       "explanation": "scores()가 cell.gold_dims에서 axis를 .index()로 찾는데, 축 차원이 없는 칸이면 ValueError가 나기 전에 48~49줄까지만 실행되고 50줄 이후 채점이 전혀 되지 않습니다. 실행 기록도 cells 2153개 중 scores가 2134개만 완료되어 19칸이 조용히 빠졌고, 분모·정확도가 실제보다 달라집니다."
+      },
+      {
+       "file": "scripts/rec_baseline.py",
+       "line": 98,
+       "severity": "medium",
+       "category": "데이터 누출",
+       "title": "개발용 사전 구축에 평가 표의 2025 라벨이 섞일 수 있다",
+       "explanation": "dev_zips에는 개발 회사의 2025/2024 원문 전체가 들어가고, build()에는 개발 회사의 현재 표 셀 라벨도 함께 전달되어 표와 무관한 다른 구간의 라벨까지 사전에 반영될 수 있습니다. manifest의 개발/평가 구분은 회사 단위지만 같은 2025 공시의 평가 대상 표 정답 표현을 사전에 노출시키면 최종 평가 숫자가 부풀려질 수 있습니다."
+      }
+     ]
+    },
+    {
+     "id": "clean_report",
+     "kind": "clean",
+     "origin": "현재",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 6,
+     "alarm_examples": [
+      {
+       "file": "scripts/rec_report.py",
+       "line": 90,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "AI 사용량을 마지막 실행이 아니라 가장 오래된 실행 파일에서 읽음",
+       "explanation": "주석과 출력은 '이 묶음 마지막 실행' 비용이라고 말하지만, sorted(...)[0]을 next(iter(...))로 가져와 파일명상 가장 앞선 JSON을 읽습니다. 그래서 보고된 토큰 수가 실제 마지막 실행과 다른 값이 되어 결과 숫자를 틀리게 표시할 수 있습니다."
+      },
+      {
+       "file": "scripts/rec_report.py",
+       "line": 107,
+       "severity": "high",
+       "category": "데이터 누출",
+       "title": "평가 오답을 보고 만든 규칙(R2) 성능을 평가 수치에 포함함",
+       "explanation": "출력에 'R2 는 평가 오답을 본 뒤 만든 규칙'이라고 명시돼 있어 평가용 정답/오답을 규칙 설계에 사용했습니다. 그 상태로 같은 평가 집합에서 '잡은 것'과 헛경보 수를 세면 검사 성능 수치가 과대평가됩니다."
+      },
+      {
+       "file": "scripts/rec_report.py",
+       "line": 90,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "마지막 AI 실행 비용이 아니라 가장 오래된 실행 파일을 읽음",
+       "explanation": "설명과 출력은 '이 묶음 마지막 실행'의 비용이라고 말하지만, sorted(...)[0]을 쓰므로 파일명 기준 가장 앞선 실행 기록을 읽습니다. 보고된 비용 숫자가 실제 마지막 평가 실행과 다를 수 있습니다."
+      },
+      {
+       "file": "scripts/rec_report.py",
+       "line": 107,
+       "severity": "high",
+       "category": "데이터 누출",
+       "title": "평가 오답을 본 뒤 만든 규칙의 성능을 평가 수치에 포함함",
+       "explanation": "출력 문구대로 R2는 평가 오답을 본 뒤 만든 규칙인데, 같은 평가 데이터에서 '잡은 것'과 헛경보를 함께 집계하면 평가용 정답이 규칙 설계에 섞입니다. 포트폴리오에 쓰는 검사 성능 수치가 과대평가됩니다."
+      },
+      {
+       "file": "scripts/rec_report.py",
+       "line": 90,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "마지막 AI 실행이 아니라 가장 오래된 실행 기록의 비용을 읽음",
+       "explanation": "`sorted(...)[0]`를 `next(iter(...))`로 뽑아 파일명상 가장 이른 `ai_runs` JSON을 읽는데, 출력은 '마지막 실행의 새 호출 토큰'이라고 설명합니다. 실행 출력의 비용 숫자는 실제 마지막 실행 비용이 아니라 다른 실행의 값이 되어 보고 숫자를 틀리게 만듭니다."
+      },
+      {
+       "file": "scripts/rec_report.py",
+       "line": 107,
+       "severity": "high",
+       "category": "데이터 누출",
+       "title": "평가 오답을 본 뒤 만든 규칙을 평가 지표에 그대로 사용함",
+       "explanation": "출력 문구대로 R2는 '평가 오답을 본 뒤 만든 규칙'인데, 그 규칙으로 같은 평가셋에서 잡은 오답 수를 보고하면 평가용 정답 정보가 규칙 설계에 섞인 데이터 누출입니다. 검사 성능 수치가 독립적인 최종 평가값이 아니게 됩니다."
+      }
+     ]
+    },
+    {
+     "id": "clean_u1",
+     "kind": "clean",
+     "origin": "현재",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 9,
+     "alarm_examples": [
+      {
+       "file": "scripts/compare_validation.py",
+       "line": 93,
+       "severity": "high",
+       "category": "데이터 누출",
+       "title": "최종본 평가에 원본과 같은 prior 데이터를 재사용함",
+       "explanation": "최종본(run(..., final, prior=prior))에도 원본 기준의 prior를 그대로 넣어 비교해, 정정 과정에서 생긴 이전값 정보를 최종본 판정에 섞습니다. 프로젝트 설명의 '평가용 회사는 마지막에 한 번 잰다' 원칙과 달리 평가 단계에 추가 정보가 들어가 우리 경보 수와 사라짐 비율이 왜곡됩니다."
+      },
+      {
+       "file": "scripts/compare_validation.py",
+       "line": 95,
+       "severity": "high",
+       "category": "채점 오류",
+       "title": "정정으로 실제 고친 칸 집계에 삭제된 context 없는 변경을 통째로 제외함",
+       "explanation": "`if c.context_id` 조건으로 diff 결과를 걸러, context_id가 비어 있는 변경은 '고친 칸' 분모에서 빠집니다. 출력에는 삭제가 894건으로 크게 잡히는데 일부 변경이 조용히 제외되면 Arelle/우리의 적중률 숫자가 실제보다 달라집니다."
+      },
+      {
+       "file": "scripts/compare_validation.py",
+       "line": 105,
+       "severity": "medium",
+       "category": "채점 오류",
+       "title": "우리 경보의 '사라짐'을 규칙 단위 key 차집합으로 세어 경보 개수와 분모가 다름",
+       "explanation": "원본·정정본의 `len(ro.findings)`/`len(rf.findings)`는 finding 개수인데, 사라진 개수는 `(rule_id, equation, scope, period_end)`로 묶은 고유 key 개수로 계산합니다. 서로 다른 finding이 같은 key로 합쳐지면 '우리 경보 239 → 103 (43%)' 같은 비율이 실제 경보 기준 사라짐과 다르게 계산됩니다."
+      },
+      {
+       "file": "scripts/compare_validation.py",
+       "line": 93,
+       "severity": "high",
+       "category": "데이터 누출",
+       "title": "정정본 평가에 원본과 동일한 prior를 넣어 미래 정보가 섞인다",
+       "explanation": "원본과 정정본 모두에 `priors[code]` 하나를 그대로 넣어 `run`을 호출하므로, 그 prior가 정정본 이후 시점의 파일이면 원본 평가에 미래 정보가 들어갑니다. 프로젝트 설명처럼 평가용 회사는 마지막에 한 번 재야 하는데, 시점이 맞지 않는 prior는 우리 규칙의 경보 수와 사라짐 비율을 왜곡합니다."
+      },
+      {
+       "file": "scripts/compare_validation.py",
+       "line": 95,
+       "severity": "high",
+       "category": "채점 오류",
+       "title": "모든 변경 칸을 분모에 넣어 계산 경보와 무관한 수정까지 평가한다",
+       "explanation": "`changes`는 `diff(orig, final)`의 모든 context 있는 변경을 포함해 삭제·단위·재태깅 등 계산 링크베이스 경보가 원천적으로 짚을 수 없는 수정도 함께 셉니다. 그런데 출력은 '회사가 정정으로 실제 고친 칸을, 원본 단계에서 누가 짚었나'로 해석되어 Arelle/우리의 적중 수가 과소평가된 비율로 보고됩니다."
+      },
+      {
+       "file": "scripts/compare_validation.py",
+       "line": 105,
+       "severity": "medium",
+       "category": "채점 오류",
+       "title": "우리 경보의 '사라짐'을 규칙 단위 집합차로 세어 Arelle과 기준이 다르다",
+       "explanation": "Arelle은 `(role, total, context)` 경보 묶음 수(`ao[0] - af[0]`)로 세는데, 우리 쪽은 `(rule_id, equation, scope, period_end)`만 비교해 evidence가 바뀌어도 같은 finding이면 남은 것으로 처리합니다. 두 수가 서로 다른 단위를 세므로 '경보 → 정정 후 사라짐' 비교 결론이 왜곡될 수 있습니다."
+      }
+     ]
+    },
+    {
+     "id": "e18_dims_scoring",
+     "kind": "bug",
+     "origin": "재구성",
+     "hits": 3,
+     "loose": 3,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "e18_lexicon_leak",
+     "kind": "bug",
+     "origin": "재구성",
+     "hits": 3,
+     "loose": 3,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "e18_prior_missing",
+     "kind": "bug",
+     "origin": "재구성",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "e20_extension_scoring",
+     "kind": "bug",
+     "origin": "실제",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "e21_truncation",
+     "kind": "bug",
+     "origin": "실제",
+     "hits": 3,
+     "loose": 3,
+     "alarms": 0,
+     "alarm_examples": []
+    }
+   ]
+  }
+ }
+}

@@ -10,15 +10,20 @@
 | 검토 모듈 ① 코드 읽기 검토자 | `factory/review/reviewer.py` | 완료 — 재현율 측정 F1 |
 | 검토자 벤치마크 실행기 | `factory/review/bench.py` | 완료 |
 | XBRL 벤치마크 (실제·재구성 버그 5 + 깨끗한 코드 3) | `benchmarks/xbrl/` | 완료 |
-| 검토 모듈 ② 실행 기반 검사 (개수 보존·기준 변경 대조) | — | 다음 (F1 교훈) |
+| 검토 모듈 ② 실행 기록 (줄별 실행 횟수 → 검토자에게) | `factory/review/trace.py` | 완료 — F2 |
+| XBRL 실행 설정 (사례 코드를 실제 데이터로 돌림) | `benchmarks/xbrl/harness.py` | 완료 |
+| 검토 모듈 ③ 도메인 불변식 검사 (코드로 숫자 관계 확인) | — | 다음 (F2 교훈) |
 
-## 첫 결과 (F1, `experiments/LOG.md`)
-| 검토자 | 재현율 | 실제 버그 2개 | 깨끗한 코드 실행당 지적 |
+## 결과 (`experiments/LOG.md`, XBRL 사례 5개 × 3번)
+| 검토자 | F1 코드만 | F2 코드 + 실행 기록 | 실제 버그 E21 (조용한 누락) |
 |---|---|---|---|
-| gpt-5.4-mini | 20% | 0/6 | 3.4건 |
-| gpt-5.4 | 40% | 0/6 | 2.7건 |
+| gpt-5.4-mini | 20% | 33% | 0/3 → 0/3 |
+| gpt-5.4 | 40% | **60%** | 0/3 → **3/3** |
 
-코드를 읽는 AI 검토자는 '설명과 코드가 어긋나는 버그'는 잡지만, **데이터를 돌려 봐야 보이는 버그는 못 잡았다** → 실행 기반 검사가 필요.
+- 코드만 읽는 검토자는 '설명과 코드가 어긋나는 버그'만 잡았다 (F1)
+- 실행 기록(줄별 실행 횟수)을 주니 '조용히 버리는' 버그를 맞는 이유로 잡았다 — "880건 중 416건이 개수 보고 없이 버려짐" (F2)
+- 의미를 알아야 하는 버그는 여전히 못 잡는다 → 다음: 도메인 불변식 검사
+- 한계: F2 는 F1 실패를 본 뒤 같은 사례로 만든 것이라 낙관적. 새 벤치마크에서 다시 잰다
 
 ## 시작하기 (Windows)
 ```powershell
@@ -26,7 +31,9 @@ python -m venv .venv ; .venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env        # OPENAI_API_KEY 를 직접 넣기 (채팅·코드에 쓰지 말 것)
 python -m pytest -q
-python -m factory.review.bench    # 저장본이 있으면 비용 0
+python -m factory.review.bench              # F1 (저장본이 있으면 비용 0)
+python -m factory.review.bench --evidence   # F2 (실행 기록 포함)
+python benchmarks/xbrl/harness.py           # 실행 기록 다시 만들기 (옆 폴더 xbrl-checker 의 data 필요, 수 분)
 ```
 
 ## 원칙

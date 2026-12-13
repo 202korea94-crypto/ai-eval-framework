@@ -16,7 +16,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from factory.review.reviewer import PROMPT_VERSION, review
+from factory.review.reviewer import EVIDENCE_VERSION, PROMPT_VERSION, review
 from factory.settings import ROOT, get_settings
 
 CACHE = ROOT / "output" / "cache" / "review"
@@ -34,14 +34,16 @@ def load_bench(path: Path) -> tuple[dict, list[dict]]:
     return meta, cases
 
 
-def run(client, meta: dict, cases: list[dict], model: str, runs: int, cache: Path = CACHE) -> dict:
+def run(client, meta: dict, cases: list[dict], model: str, runs: int, cache: Path = CACHE,
+        evidence: dict[str, dict] | None = None) -> dict:
     tol = meta.get("tolerance", 3)
     k, usage, rows, errors = Counter(), Counter(), [], 0
     for c in cases:
         hits = loose = alarms = 0
         kept = []
         for i in range(runs):
-            r = review(client, model, c["files"], meta["context"], cache, i)
+            r = review(client, model, c["files"], meta["context"], cache, i,
+                       evidence[c["id"]] if evidence is not None else None)
             errors += bool(r.get("error"))
             if not r.get("cached"):
                 usage.update(r.get("usage") or {})
@@ -68,8 +70,18 @@ def main(argv=None) -> int:
     ap.add_argument("--bench", type=Path, default=ROOT / "benchmarks" / "xbrl")
     ap.add_argument("--models", nargs="+", default=MODELS)
     ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--evidence", action="store_true", help="실행 기록(benchmarks/<이름>/evidence/)을 같이 보여 줌 = 지침 review.v2")
     args = ap.parse_args(argv)
     meta, cases = load_bench(args.bench)
+    evidence = None
+    if args.evidence:
+        ev_dir = args.bench / "evidence"
+        evidence = {c["id"]: json.loads((ev_dir / f"{c['id']}.json").read_text(encoding="utf-8")) for c in cases
+                    if (ev_dir / f"{c['id']}.json").exists()}
+        missing = [c["id"] for c in cases if c["id"] not in evidence]
+        if missing:
+            print(f"실행 기록이 없는 사례: {missing} — 먼저 harness 실행")
+            return 2
     if not cases:
         print(f"사례가 없습니다: {args.bench}/cases")
         return 2
@@ -84,9 +96,9 @@ def main(argv=None) -> int:
     summary = {}
     nb = sum(c["kind"] == "bug" for c in cases)
     for model in args.models:
-        res = run(client, meta, cases, model, args.runs)
+        res = run(client, meta, cases, model, args.runs, evidence=evidence)
         k, u = res["counts"], res["usage"]
-        print(f"\n[{model}] 벤치 {meta['name']} · 지침 {PROMPT_VERSION} · 사례마다 {args.runs}번 · 새 호출 토큰 입력 {u.get('input', 0):,} / 출력 {u.get('output', 0):,} · 실패 {res['errors']}")
+        print(f"\n[{model}] 벤치 {meta['name']} · 지침 {EVIDENCE_VERSION if evidence else PROMPT_VERSION} · 사례마다 {args.runs}번 · 새 호출 토큰 입력 {u.get('input', 0):,} / 출력 {u.get('output', 0):,} · 실패 {res['errors']}")
         print(f"  재현율(실행 단위): {k.get('잡음', 0)}/{k.get('버그 실행', 0)} = {k.get('잡음', 0) / max(k.get('버그 실행', 1), 1):.0%} · "
               f"버그 {nb}개 중 {args.runs}번 다 잡음 {k.get('사례 전부', 0)} · 한 번이라도 {k.get('사례 한 번이라도', 0)}")
         print(f"  깨끗한 코드 {k.get('깨끗한 실행', 0)}번 실행에서 high·medium 지적 {k.get('헛경보 후보', 0)}건 (사람이 판정)")
@@ -94,8 +106,8 @@ def main(argv=None) -> int:
             mark = f"{r['hits']}/{args.runs} (low 포함 {r['loose']})" if r["kind"] == "bug" else f"지적 {r['alarms']}건"
             print(f"   - {r['id']:24} {r['origin']:4} {mark}")
         summary[model] = res
-    out = args.bench / "results.json"
-    out.write_text(json.dumps({"prompt_version": PROMPT_VERSION, "runs": args.runs, "summary": summary},
+    out = args.bench / ("results_evidence.json" if evidence else "results.json")
+    out.write_text(json.dumps({"prompt_version": EVIDENCE_VERSION if evidence else PROMPT_VERSION, "runs": args.runs, "summary": summary},
                               ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n결과: {out}")
     return 0
