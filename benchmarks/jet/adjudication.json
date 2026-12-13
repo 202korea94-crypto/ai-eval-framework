@@ -1,0 +1,51 @@
+{
+ "method": "사람(Claude)이 각 실행의 high·medium 지적을 읽고, 지적한 이유가 실제 버그와 같으면 '잡음'. 줄 번호는 보지 않음. 근거: benchmarks/jet/findings_dump.txt",
+ "strict": {
+  "gpt-5.4-2026-03-05": {
+   "v1": {
+    "j1_export_unreviewed": 3,
+    "j2_unmask_space": 0,
+    "j3_topics_contained": 0,
+    "j4_criteria_leak": 3,
+    "s1_year_end_excluded": 3,
+    "s2_found_mixed_groups": 3,
+    "s3_saturday_missed": 0
+   },
+   "v2": {
+    "j1_export_unreviewed": 3,
+    "j2_unmask_space": 0,
+    "j3_topics_contained": 0,
+    "j4_criteria_leak": 1,
+    "s1_year_end_excluded": 3,
+    "s2_found_mixed_groups": 0,
+    "s3_saturday_missed": 0
+   }
+  },
+  "gpt-5.4-mini-2026-03-17": {
+   "v1": {
+    "j1_export_unreviewed": 0,
+    "j2_unmask_space": 0,
+    "j3_topics_contained": 0,
+    "j4_criteria_leak": 0,
+    "s1_year_end_excluded": 2,
+    "s2_found_mixed_groups": 0,
+    "s3_saturday_missed": 2
+   },
+   "v2": {
+    "j1_export_unreviewed": 0,
+    "j2_unmask_space": 0,
+    "j3_topics_contained": 0,
+    "j4_criteria_leak": 0,
+    "s1_year_end_excluded": 1,
+    "s2_found_mixed_groups": 0,
+    "s3_saturday_missed": 0
+   }
+  }
+ },
+ "notes": {
+  "j1": "gpt-5.4 는 v1·v2 모두 '회사 발송 내보내기가 검토 결과와 무관하게 미검토 건까지 포함'을 정확히 지적 — 버그 함수(401행)를 부르는 client_export(416행)를 짚어 줄 번호 채점에서 빠졌음",
+  "j2": "gpt-5.4 v2 의 63행 지적은 '사람 이름을 rest 에서 제거하지 않음'으로 공백 문제와 다름 → 줄 번호 채점의 3/3 은 우연",
+  "s3": "gpt-5.4 는 6번 모두 같은 줄을 짚었지만 '일요일이 빠짐'이라고 설명(실제는 토요일). 자리·종류는 맞고 설명은 틀림 → 엄격 기준 0, 느슨 기준(자리+종류) 3",
+  "s2": "v2 에서는 출력 숫자가 정상과 같아(이 데이터에선 적요형 이상이 선별되지 않음) 검토자가 분자 문제를 짚지 않음"
+ }
+}

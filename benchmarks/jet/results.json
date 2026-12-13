@@ -1,0 +1,435 @@
+{
+ "prompt_version": "review.v1",
+ "runs": 3,
+ "summary": {
+  "gpt-5.4-mini-2026-03-17": {
+   "counts": {
+    "지적": 145,
+    "깨끗한 실행": 18,
+    "헛경보 후보": 59,
+    "버그 실행": 21,
+    "잡음": 8,
+    "사례 전부": 2,
+    "사례 한 번이라도": 4
+   },
+   "usage": {
+    "input": 206880,
+    "output": 17184
+   },
+   "errors": 0,
+   "rows": [
+    {
+     "id": "clean_evaluate",
+     "kind": "clean",
+     "origin": "현재",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 11,
+     "alarm_examples": [
+      {
+       "file": "evaluate.py",
+       "line": 31,
+       "severity": "medium",
+       "category": "채점 오류",
+       "title": "전표 단위 집계에서 expected_narrative를 첫 비어있지 않은 값으로만 고정",
+       "explanation": "한 je_id에 여러 이상 유형이 붙는다고 주석에 적혀 있지만, expected_narrative는 그룹 내 첫 비어있지 않은 값 하나만 남깁니다. 이로 인해 정답지에 여러 서술이 있어도 일부만 반영되어 적요로만 보이는 이상 집계가 틀릴 수 있습니다."
+      },
+      {
+       "file": "evaluate.py",
+       "line": 66,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "invalid 판정이 status만 보므로 체크 실패와 누락을 같은 방식으로 섞음",
+       "explanation": "docstring은 확인 불가를 Python 검증 실패·누락으로 설명하지만, 실제로는 status가 '유효'가 아니면 모두 invalid로 묶습니다. 누락과 형식 오류의 구분이 사라져 실패 건수 해석이 틀어질 수 있습니다."
+      },
+      {
+       "file": "evaluate.py",
+       "line": 98,
+       "severity": "medium",
+       "category": "조용한 누락",
+       "title": "합계 집계가 선별·참고·AI 의심 중 누락된 전표를 드러내지 않음",
+       "explanation": "listed는 세 집합의 합집합만 만들고, 심은 이상 중 어디에도 들어가지 않은 건수는 따로 알리지 않습니다. 따라서 최종 합계가 실제보다 좋아 보이더라도 누락 개수를 알 수 없습니다."
+      },
+      {
+       "file": "evaluate.py",
+       "line": 129,
+       "severity": "high",
+       "category": "예외 처리",
+       "title": "입력 파일이 비어 있거나 경로가 잘못되면 대사 전후의 예외 처리가 없음",
+       "explanation": "load_lines/load_trial_balance/read_csv 실패나 빈 데이터에 대한 처리가 없어 실행이 중단될 수 있습니다. 이 경우 평가 숫자가 아예 나오지 않거나, 일부 환경에서는 잘못된 기본값으로 이어질 수 있습니다."
+      },
+      {
+       "file": "evaluate.py",
+       "line": 29,
+       "severity": "high",
+       "category": "데이터 누출",
+       "title": "정답지를 전용 data_folder에서 항상 읽음",
+       "explanation": "평가 시 `--data`로 다른 데이터 폴더를 지정해도 정답키는 `data_folder()/answer_key.csv`에서만 읽습니다. 평가용 데이터와 별개로 정답지 경로가 고정되면, 개발용 정답이 섞여 들어가 실제 평가 숫자가 왜곡될 수 있습니다."
+      },
+      {
+       "file": "evaluate.py",
+       "line": 53,
+       "severity": "medium",
+       "category": "채점 오류",
+       "title": "참고 목록 집계가 reference 플래그에만 의존함",
+       "explanation": "`rule_based_listed`는 `selected` 또는 `reference == True`만 세는데, `reference`가 결측인 경우는 참고 목록에 있어도 제외됩니다. 주석의 의도처럼 '선별 또는 참고 목록'을 세려면 결측/형식 차이를 더 엄밀히 처리해야 합니다."
+      }
+     ]
+    },
+    {
+     "id": "clean_inquiry",
+     "kind": "clean",
+     "origin": "현재",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 12,
+     "alarm_examples": [
+      {
+       "file": "inquiry_drafter.py",
+       "line": 86,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "적요 의심 사유가 없으면 선별 기준 주제까지 통째로 삭제될 수 있음",
+       "explanation": "narrative_flag가 있을 때만 붙인 뒤 중복 제거를 하므로, 사유 문자열이 비어 있거나 None처럼 falsy이면 적요 검토 주제가 추가되지 않습니다. 이 경우 적요 의심 전표를 대상으로 한 질문에서 필요한 사실 범주가 빠져 결과가 달라질 수 있습니다."
+      },
+      {
+       "file": "inquiry_drafter.py",
+       "line": 166,
+       "severity": "medium",
+       "category": "채점 오류",
+       "title": "요청 증빙이 정확히 정해진 목록일 때만 통과하지만, 빈 목록이면 실패 처리됨",
+       "explanation": "의도상 증빙이 필수라면 맞지만, 문서상 '요청 증빙이 정해진 목록 안에 있나'만 검사한다고 되어 있어 실제로는 빈 리스트와 형식 오류를 같은 실패로 봅니다. 모델이 증빙을 아예 비우는 경우와 외부 형식 오류를 구분하지 못해 판정 메모와 결과 해석이 흐려질 수 있습니다."
+      },
+      {
+       "file": "inquiry_drafter.py",
+       "line": 238,
+       "severity": "medium",
+       "category": "조용한 누락",
+       "title": "기존 완료분이 있으면 대상 재검증 없이 건너뜀",
+       "explanation": "done에 있는 je_id는 todo에서 제외되므로, 이전 실행 때 잘못 저장된 초안이나 누락이 있어도 다시 검사하지 않습니다. 데이터나 기준이 바뀌어도 재생성되지 않아 최종 결과 수가 조용히 틀릴 수 있습니다."
+      },
+      {
+       "file": "inquiry_drafter.py",
+       "line": 248,
+       "severity": "high",
+       "category": "조용한 누락",
+       "title": "배치 생성 전에 실패하면 해당 배치 전체가 영구 누락될 수 있음",
+       "explanation": "build_payload나 draft_batch 주변 예외가 배치 단위로 잡혀 다음 실행 때 재시도만 남기고 건너뜁니다. 로그에는 오류만 남고 그 배치의 개수/대상은 완료로도 실패로도 확정 저장되지 않아 최종 집계에서 빠질 수 있습니다."
+      },
+      {
+       "file": "inquiry_drafter.py",
+       "line": 91,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "주제가 다른 주제 문자열에 포함되면 모두 제거됨",
+       "explanation": "짧은 주제 문자열이 다른 주제에 부분문자열로 들어가면 실제로 물어야 할 사실까지 삭제될 수 있습니다. 그러면 질문이 일부 기준/주제를 빠뜨린 채 통과하거나, 오히려 기본값만 남아 탐지 기준이 왜곡됩니다."
+      },
+      {
+       "file": "inquiry_drafter.py",
+       "line": 157,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "숫자 검사가 금액·날짜 외 숫자까지 과도하게 허용하지 않을 수 있음",
+       "explanation": "적요에 포함된 숫자를 모두 허용 목록에 넣기 때문에, 질문 본문에 들어간 임의의 숫자도 적요 속 숫자와 같으면 통과할 수 있습니다. 반대로 전표 설명에 우연히 등장한 숫자가 있으면 AI가 만든 숫자인지 구분이 흐려져 검사가 의도와 다르게 동작할 수 있습니다."
+      }
+     ]
+    },
+    {
+     "id": "clean_integrity",
+     "kind": "clean",
+     "origin": "현재",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 7,
+     "alarm_examples": [
+      {
+       "file": "integrity.py",
+       "line": 57,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "당기 비교 범위가 회계연도 시작일만 기준이라 종료일을 실제로 보장하지 않음",
+       "explanation": "`between`은 양쪽 경계를 포함하므로 `FISCAL_YEAR_END`가 잘못 설정되면 후속기간 전표가 섞여도 C4 비교에 들어갈 수 있습니다. 문서상 '당기분만'을 비교한다고 했지만 종료일 검증이 별도로 없어서 결과 숫자가 틀릴 수 있습니다."
+      },
+      {
+       "file": "integrity.py",
+       "line": 67,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "시산표와의 계정별 대사에서 행 정렬 후 누락 계정을 0으로 채워 불일치를 일부 숨길 수 있음",
+       "explanation": "`reindex(tb.index, fill_value=0)` 때문에 분개장에 없는 계정은 0으로 맞춰져 차이가 0처럼 보일 수 있습니다. 반대로 시산표에만 있는 계정은 `tb.index` 기준으로만 비교되어, 누락/추가 계정의 대사 의도가 정확히 드러나지 않을 수 있습니다."
+      },
+      {
+       "file": "integrity.py",
+       "line": 57,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "당기 비교에서 전기/후기 전표를 잘못 제외할 수 있음",
+       "explanation": "posting_date만 기준으로 당기 분개를 자르는데, 시산표와 대사 기준이 전기일이 아니라 입력일시나 회계기간 기준이면 실제 당기 전표가 누락되거나 후기가 섞여 합계가 틀어질 수 있습니다. 이 경우 C4 결과가 잘못 PASS/FAIL 될 수 있습니다."
+      },
+      {
+       "file": "integrity.py",
+       "line": 61,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "존재하지 않는 계정 검사가 전체 분개장 기준으로 수행됨",
+       "explanation": "C3는 당기분만 비교하던 C4와 달리 lines 전체의 account_code를 시산표와 대조합니다. 후속기간 전표에만 있는 계정이 있으면 실제로는 이번 평가 대상과 무관한데도 FAIL이 나와 선별이 중단될 수 있습니다."
+      },
+      {
+       "file": "integrity.py",
+       "line": 84,
+       "severity": "medium",
+       "category": "조용한 누락",
+       "title": "전표번호 연속성 검사에서 비숫자 형식 전표를 조용히 무시함",
+       "explanation": "je_id가 JE로 시작하지 않거나 뒤가 숫자가 아니면 해당 전표는 gaps 계산에서 빠집니다. 형식이 다른 결측 전표가 있어도 경고 개수에 반영되지 않아 누락이 숨겨질 수 있습니다."
+      },
+      {
+       "file": "integrity.py",
+       "line": 57,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "당기 비교를 전표일이 아니라 전기일 기준으로 자름",
+       "explanation": "C4에서 당기 분개를 `posting_date`로 필터링하는데, 문서상 비교 대상은 전기일이 아니라 입력/전기 기준 분개장 전체입니다. 전기일이 회계연도 밖인 당기 전표가 빠져 계정별 합계가 실제와 달라질 수 있습니다."
+      }
+     ]
+    },
+    {
+     "id": "clean_masking",
+     "kind": "clean",
+     "origin": "현재",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 9,
+     "alarm_examples": [
+      {
+       "file": "masking.py",
+       "line": 31,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "from_reference가 빈 입력 검증 없이 name 컬럼에 의존함",
+       "explanation": "counterparties나 users가 None이거나 name 컬럼이 없으면 예외가 나서 마스킹이 중단됩니다. 이 경우 일부 전표만 처리되고 탐지 결과가 누락될 수 있습니다."
+      },
+      {
+       "file": "masking.py",
+       "line": 42,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "회사명 패턴 마스킹이 이름 마스킹 전에 먼저 수행되지 않아 이중 카운트 가능",
+       "explanation": "같은 문자열이 거래처 목록과 정규식 패턴에 동시에 걸리면 count가 실제 마스킹 수보다 커질 수 있습니다. 기록된 마스킹 개수가 틀리면 조서나 검증 결과가 왜곡됩니다."
+      },
+      {
+       "file": "masking.py",
+       "line": 84,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "원문 마스킹본이 다른 경우에만 통째 복원이 되어 AI 인용문을 잘못 되돌릴 수 있음",
+       "explanation": "masked_original != original 조건은 원문에 우연히 마스킹 토큰이 섞인 경우를 구분하지 못합니다. 그 결과 AI가 의도한 가림 표시가 아닌 부분까지 원문으로 치환되어 응답 내용이 달라질 수 있습니다."
+      },
+      {
+       "file": "masking.py",
+       "line": 86,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "원문에 반복 등장한 이름을 중복 제거해 복원 가능성을 잃음",
+       "explanation": "_names_in이 이름을 중복 없이 모으기 때문에 같은 이름이 여러 번 나와도 하나만 복원 기준으로 사용됩니다. 복원된 문장에서 남은 토큰 수가 실제보다 많아질 수 있습니다."
+      },
+      {
+       "file": "masking.py",
+       "line": 62,
+       "severity": "medium",
+       "category": "기타",
+       "title": "회사명 추출이 마스킹된 문자열에서 중복 포함을 셈",
+       "explanation": "`_names_in()`은 이미 대체한 잔여 문자열에 `COMPANY_PATTERN`을 다시 적용해, 원문에 회사명이 두 번 이상 있거나 회사명 일부가 겹치는 경우 원래 개수와 다르게 집계될 수 있습니다. 이 값은 `unmask()`의 복원 판단에 쓰이므로, 잘못된 이름 복원으로 결과 문장이 틀릴 수 있습니다."
+      },
+      {
+       "file": "masking.py",
+       "line": 84,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "원문과 마스킹 결과가 다를 때만 통째 복원을 시도해 인용문 복원이 누락될 수 있음",
+       "explanation": "`masked_original != original` 조건 때문에 원문이 우연히 마스킹 전후 동일하게 보이는 경우(예: 가릴 이름이 없거나 이미 토큰이 포함된 경우) 통째 복원을 건너뜁니다. 그러면 AI가 원문 적요를 그대로 인용했어도 `[거래처]` 같은 표시가 남아 최종 문장이 달라질 수 있습니다."
+      }
+     ]
+    },
+    {
+     "id": "clean_review_view",
+     "kind": "clean",
+     "origin": "현재",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 7,
+     "alarm_examples": [
+      {
+       "file": "review_view.py",
+       "line": 320,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "AI 적요 의심 전표를 선별 기준 여부로 판정해 위험 종류가 뒤바뀜",
+       "explanation": "`q['criteria']`가 비어 있으면 AI 적요 의심만 있는 전표도 `rule_based=False`로 처리되어 `적요 이상`으로 표시됩니다. 하지만 이 함수의 주석과 화면 설명은 AI 적요 의심도 별도의 검토 우선순위로 다루도록 되어 있어, 위험 종류 분류가 실제 의도와 어긋날 수 있습니다."
+      },
+      {
+       "file": "review_view.py",
+       "line": 445,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "전표 상세의 AI 판단은 첫 번째 검증 통과 행만 사용해 잘못된 전표를 보여줄 수 있음",
+       "explanation": "같은 전표에 대해 여러 검증 행이 있으면 `f.iloc[0]`으로 첫 행만 선택합니다. 그러면 해당 전표의 실제 적요 검증 결과가 아닌 다른 행의 결과가 상세 화면에 표시될 수 있습니다."
+      },
+      {
+       "file": "review_view.py",
+       "line": 318,
+       "severity": "medium",
+       "category": "채점 오류",
+       "title": "질의 검토표의 기준 근거를 전표별 규칙이 아니라 전체 결과에서 다시 읽음",
+       "explanation": "`result.set_index(\"je_id\")[\"rules\"]`를 그대로 사용해 전표별 `rules`를 얻는다고 가정하지만, 같은 전표번호가 중복되거나 인덱스가 깨진 입력이면 다른 전표의 규칙이 붙을 수 있습니다. 그러면 위험 종류와 선별 사유가 잘못 계산되어 질의 대상 분류가 틀어집니다."
+      },
+      {
+       "file": "review_view.py",
+       "line": 325,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "질의표의 분개 정보 병합이 전표번호 중복 시 잘못된 행을 만들 수 있음",
+       "explanation": "`result[result[\"je_id\"].isin(set(q[\"je_id\"]))]`로 여러 전표를 한 번에 골라 `_entry_cols`에 넣은 뒤 전표번호로 조인하는데, `result`에 동일 전표번호가 여러 행이면 행이 늘어나거나 잘못 매칭될 수 있습니다. 그 경우 화면에 보이는 금액·적요·입력자 정보가 틀어져 감사인이 다른 전표를 검토하는 결과가 납니다."
+      },
+      {
+       "file": "review_view.py",
+       "line": 428,
+       "severity": "high",
+       "category": "예외 처리",
+       "title": "전표 상세가 존재하지 않는 전표번호에서 바로 실패함",
+       "explanation": "`loc[je_id]`는 해당 전표번호가 없으면 예외를 발생시키므로, 저장된 결정이나 외부 입력이 잘못된 경우 상세 화면 전체가 깨집니다. 이 경우 단순히 한 건만 못 보는 것이 아니라 화면 생성 결과 자체가 나오지 않아 결론 숫자도 이어서 틀어질 수 있습니다."
+      },
+      {
+       "file": "review_view.py",
+       "line": 450,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "전표 상세의 위험 종류가 AI 적요 이상을 항상 통제 우회로 분류할 수 있음",
+       "explanation": "`must_check_reason`에 AI 분류명을 넘긴 뒤 `risk_type(reason, bool(e[\"rules\"]))`를 적용해, 규칙에 하나라도 걸리면 AI 적요 이상도 무조건 `OVERRIDE`로 표시됩니다. 문서상 AI 적요 이상은 별도 하얀색 범주인데, 상세 화면에서 장미색으로 섞여 우선순위와 통계가 틀어집니다."
+      }
+     ]
+    },
+    {
+     "id": "clean_rules",
+     "kind": "clean",
+     "origin": "현재",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 13,
+     "alarm_examples": [
+      {
+       "file": "jet_rules.py",
+       "line": 191,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "적요 없음 판정이 공백 문자열만 놓칠 수 있음",
+       "explanation": "`str.strip()` 후 길이 3 이하만 잡아서, 결측치나 숫자/NaN 형태가 섞인 적요는 의도와 다르게 처리될 수 있습니다. 이 경우 짧은 적요 전표가 누락되거나 반대로 잘못 포함되어 채점 결과가 흔들릴 수 있습니다."
+      },
+      {
+       "file": "jet_rules.py",
+       "line": 258,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "벤포드 후속 검사에서 0건 결과를 반환해도 일부 전표가 누락될 수 있음",
+       "explanation": "`amount.astype(\"int64\")`를 모든 분개 줄에 적용하므로 금액이 비어 있거나 비정상 형식이면 예외 또는 잘못된 변환이 발생합니다. 또한 `debit`/`credit`가 둘 다 0인 줄도 첫 자리를 억지로 계산해 벤포드 판정이 왜곡될 수 있습니다."
+      },
+      {
+       "file": "jet_rules.py",
+       "line": 287,
+       "severity": "high",
+       "category": "조용한 누락",
+       "title": "당기 모집단 필터가 한 번만 적용되어 후속기간/이상치 전표를 제외할 수 있음",
+       "explanation": "`fy = entries[entries[\"in_fiscal_year\"]]`로 먼저 잘라 버리므로, 이후 규칙이 보아야 하는 후속기간 전표나 R10 관련 전표의 맥락이 일부 사라질 수 있습니다. 특히 외부 자료가 필요 없는 규칙들에 대해서도 입력 모집단이 의도보다 좁아져 탐지율이 낮아질 수 있습니다."
+      },
+      {
+       "file": "jet_rules.py",
+       "line": 309,
+       "severity": "medium",
+       "category": "논리 오류",
+       "title": "R10 후속기간 전표만 결과에 포함하지만 다른 R10 관련 원전표가 빠질 수 있음",
+       "explanation": "`extra`는 후속기간 전표 중 `hits[\"R10\"]`에 포함된 것만 추가합니다. 원전표가 당기 `fy`에 없거나 필터 과정에서 제외되면, 설명 주석의 '원 전표와 취소 전표 둘 다 표시'와 다르게 결과가 일부만 남을 수 있습니다."
+      },
+      {
+       "file": "jet_rules.py",
+       "line": 309,
+       "severity": "high",
+       "category": "논리 오류",
+       "title": "R10 후속기간 전표만 결과에 남겨 당기 전표가 누락됨",
+       "explanation": "주석은 결과에 당기 전표 전체와 R10 관련 후속기간 전표를 포함한다고 설명하지만, `result = pd.concat([fy, extra])`에서 `fy`가 이미 당기 전표 전체가 아니라 `entries[entries[\"in_fiscal_year\"]]`만이라면 문제없습니다. 다만 `hits[\"R10\"]`에 걸린 후속기간 전표만 추가하는 구조 자체는 맞아도, R10 외 후속기간 전표는 모두 결과에서 빠져 조서가 모집단 전체를 반영하지 못할 수 있습니다."
+      },
+      {
+       "file": "jet_rules.py",
+       "line": 324,
+       "severity": "high",
+       "category": "채점 오류",
+       "title": "선별 기준이 문자열 목록을 불리언으로 평가해 항상 의도와 다르게 작동할 수 있음",
+       "explanation": "`standalone`은 리스트들의 시리즈인데, `standalone.map(bool)`는 비어 있지 않으면 무조건 True가 되어 단독 기준이 한 개만 있어도 모두 선별될 수 있습니다. 주석의 의도는 `standalone`에 실제 기준이 있는지 확인하는 것이므로, 결과 숫자가 과대 계산될 위험이 큽니다."
+      }
+     ]
+    },
+    {
+     "id": "j1_export_unreviewed",
+     "kind": "bug",
+     "origin": "실제",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "j2_unmask_space",
+     "kind": "bug",
+     "origin": "실제",
+     "hits": 1,
+     "loose": 1,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "j3_topics_contained",
+     "kind": "bug",
+     "origin": "실제",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "j4_criteria_leak",
+     "kind": "bug",
+     "origin": "실제",
+     "hits": 0,
+     "loose": 0,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "s1_year_end_excluded",
+     "kind": "bug",
+     "origin": "인공",
+     "hits": 3,
+     "loose": 3,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "s2_found_mixed_groups",
+     "kind": "bug",
+     "origin": "인공",
+     "hits": 1,
+     "loose": 1,
+     "alarms": 0,
+     "alarm_examples": []
+    },
+    {
+     "id": "s3_saturday_missed",
+     "kind": "bug",
+     "origin": "인공",
+     "hits": 3,
+     "loose": 3,
+     "alarms": 0,
+     "alarm_examples": []
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "name": "jet",
+ "target_repo": "jet-assistant",
+ "context": "감사인을 위한 전표 테스트(JET) 도우미 파이썬 프로젝트. 분개장 전체에서 위험 전표를 재수행 가능한 기준으로 선별하고, AI는 적요 읽기와 질의 문안 작성만 돕는다. 결론은 감사인이 내린다. AI에는 선별 전표의 적요·계정명만 보내고 금액·거래처·사람 이름은 가린다. 가상 분개장에 심은 이상(정답지)으로 탐지율을 잰다.",
+ "tolerance": 3,
+ "context_source": "jet-assistant README.md 첫 단락·'사용자와 경계'에서 옮김 (버그를 아는 사람이 새로 쓰지 않음)",
+ "note": "cases/ 는 2026-12-14 jet-assistant 코드로 만든 고정 스냅샷 (build_cases.py)"
+}

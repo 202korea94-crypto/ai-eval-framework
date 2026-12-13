@@ -42,3 +42,13 @@ def test_v1_message_unchanged_and_v2_adds_counts():
     ev = {"counts": {"x.py": {"1": 5, "2": 4}}, "runs": [{"cmd": "m", "returncode": 0, "stdout_tail": "끝"}]}
     m = user_message(files, "ctx", ev)
     assert "4회 |     continue" in m and "[실행 출력 끝부분]" in m and "끝" in m
+
+
+def test_jet_cases_snapshot():
+    meta, cases = load_bench(BENCH.parent / "jet")
+    assert meta["context"] and sum(c["kind"] == "bug" for c in cases) == 7 and sum(c["kind"] == "clean" for c in cases) == 6
+    for c in cases:
+        code = "\n".join(c["files"].values())
+        assert "공백으로 지우면" not in code, c["id"]          # 이력 주석이 남으면 답을 알려 주는 셈
+        for g in c["gold"]:
+            assert 1 <= g["line"] <= len(c["files"][g["file"]].splitlines())
