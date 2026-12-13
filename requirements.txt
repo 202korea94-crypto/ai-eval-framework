@@ -1,0 +1,4 @@
+# 검토 모듈: OpenAI 호출(구조화 JSON), 설정(.env → SecretStr), 테스트
+openai>=1.40
+pydantic-settings>=2.3
+pytest>=8

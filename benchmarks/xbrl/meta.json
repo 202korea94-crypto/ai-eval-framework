@@ -1,0 +1,7 @@
+{
+ "name": "xbrl",
+ "target_repo": "xbrl-checker",
+ "context": "공시 데이터(XBRL)의 태그를 검사·추천하는 파이썬 프로젝트. 개발용 회사로만 사전·지침을 만들고 평가용 회사는 마지막에 한 번 잰다. 평가 숫자가 포트폴리오에 쓰이므로 숫자를 틀리게 만드는 문제가 가장 중요하다.",
+ "tolerance": 3,
+ "note": "cases/ 는 2026-12-13 xbrl-checker 코드로 만든 고정 스냅샷. 다시 만들면 결과 비교가 끊긴다 (build_cases.py)"
+}
