@@ -3,8 +3,8 @@
 import json
 from pathlib import Path
 
-from factory.review.bench import hit, load_bench
-from factory.review.reviewer import numbered
+from aieval.review.bench import hit, load_bench
+from aieval.review.reviewer import numbered
 
 BENCH = Path(__file__).resolve().parents[1] / "benchmarks" / "xbrl"
 
@@ -36,7 +36,7 @@ def test_xbrl_cases_snapshot():
 
 def test_v1_message_unchanged_and_v2_adds_counts():
     """v1(코드만) 메시지는 F1 그대로여야 저장본이 맞물린다. v2 는 줄별 횟수·출력을 붙인다."""
-    from factory.review.reviewer import user_message
+    from aieval.review.reviewer import user_message
     files = {"x.py": "for a in b:\n    continue\n"}
     assert user_message(files, "ctx") == "[프로젝트] ctx\n\n[검토할 코드]\n===== x.py =====\n   1 | for a in b:\n   2 |     continue"
     ev = {"counts": {"x.py": {"1": 5, "2": 4}}, "runs": [{"cmd": "m", "returncode": 0, "stdout_tail": "끝"}]}

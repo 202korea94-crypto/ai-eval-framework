@@ -1,19 +1,23 @@
-# agent-factory — AI 에이전트를 같은 방식으로 개발·검토·평가하는 공통 틀
+# aieval — AI 결과물 평가·검증 프레임워크
 
-> 계약서 분석 · JET(전표 테스트) · XBRL Checker 를 만들면서 반복한 일 —
-> **개발 → 검토 → 테스트 → 평가 → 사람 승인** — 을 도메인과 상관없이 재사용할 수 있게 뽑아낸다.
-> 개발 과정은 공통 엔진으로, 평가 기준(정답·허용 오류·도메인 판단)은 도메인별 모듈로 붙인다.
+> 계약서 분석 · JET(전표 테스트) · XBRL Checker 를 만들면서 반복한 질문 —
+> **"AI 검토자가 정말 버그를 잡나?"(검증 통제)** 와 **"바꾼 뒤 정말 좋아졌나?"(성능 평가)** — 에
+> 도메인과 상관없이 같은 방식으로 답하는 틀. 공통 부분은 `aieval/`, 정답·허용 오류·도메인 판단은 `benchmarks/<도메인>/` 에 붙인다.
+> (이전 이름: agent-factory — 범용 에이전트 공장보다 '평가·검증'이 더 현실적이고 차별점이 있어 좁혔다)
 
 ## 지금 있는 것
 | 부품 | 위치 | 상태 |
 |---|---|---|
-| 검토 모듈 ① 코드 읽기 검토자 | `factory/review/reviewer.py` | 완료 — 재현율 측정 F1 |
-| 검토자 벤치마크 실행기 | `factory/review/bench.py` | 완료 |
+| 검토 모듈 ① 코드 읽기 검토자 | `aieval/review/reviewer.py` | 완료 — 재현율 측정 F1 |
+| 검토자 벤치마크 실행기 | `aieval/review/bench.py` | 완료 |
 | XBRL 벤치마크 (실제·재구성 버그 5 + 깨끗한 코드 3) | `benchmarks/xbrl/` | 완료 |
 | JET 벤치마크 (실제 4 + 인공 3 + 깨끗한 코드 6, 실행 설정 포함) | `benchmarks/jet/` | 완료 — F3 |
-| 검토 모듈 ② 실행 기록 (줄별 실행 횟수 → 검토자에게) | `factory/review/trace.py` | 완료 — F2 |
+| 검토 모듈 ② 실행 기록 (줄별 실행 횟수 → 검토자에게) | `aieval/review/trace.py` | 완료 — F2 |
 | XBRL 실행 설정 (사례 코드를 실제 데이터로 돌림) | `benchmarks/xbrl/harness.py` | 완료 |
 | 검토 모듈 ③ 도메인 불변식 검사 (코드로 숫자 관계 확인) | — | 다음 (F2 교훈) |
+| **성능 ① 짝지은 비교 + 묶음 부트스트랩 신뢰구간** | `aieval/perf/compare.py` | 완료 — F4 |
+| **성능 ② 평가 기록장 (평가용 한 번만, 재측정은 이유 기록)** | `aieval/perf/ledger.py` | 완료 — F4 |
+| XBRL·JET 성능 어댑터 (저장된 결과로 계산, AI 재호출 없음) | `benchmarks/*/perf.py` | 완료 — F4 |
 
 ## 결과 (`experiments/LOG.md`, 이유까지 맞는지 사람이 판정)
 | 검토자 | XBRL F1 코드만 | XBRL F2 +실행 기록 | **JET F3 코드만** | **JET F3 +실행 기록** |
@@ -26,18 +30,35 @@
 - 줄 번호 자동 채점은 양쪽으로 틀린다 → 이유를 사람이 판정
 - 인공 버그는 실제 버그보다 쉽다 → 벤치마크는 실제 버그로
 
+## 성능 평가 결과 (F4 — 이미 있던 결과 파일을 다시 본 것)
+| 비교 | 정확도 | 95% 신뢰구간 (묶음 단위) | 판정 |
+|---|---|---|---|
+| XBRL B1 → 이월+AI (정확 일치) | 71.8% → 79.5% | +1.6 ~ +14.4%p | 좋아짐 |
+| XBRL B1 → 이월+AI (확장 포함) | 71.8% → 83.8% | +5.7 ~ +18.9%p | 좋아짐 |
+| JET 적요 n1 → n2 오탐 줄이기 | 92.1% → 98.6% | +4.0 ~ +9.2%p | 좋아짐 |
+| JET 적요 n1 → n2 이상 찾기 | 100% → 78.6% (14건) | −42.9 ~ 0%p | 구분 안 됨 (놓친 3건은 확인 필요) |
+| JET 적요 n2 → n3 이상 찾기 | 78.6% → 85.7% (14건) | −16.7 ~ +33.3%p | 구분 안 됨 |
+
+- 칸 하나하나를 독립으로 보면 XBRL 신뢰구간이 **4배 좁게**(+6.2~+9.2%p) 나온다 — 표 단위로 함께 틀리기 때문. 묶음 단위가 정직한 값
+- XBRL AI 3번 다수결(78.8%)은 한 번 답(78.7~80.1%)보다 낫지 않았다 — 다수결은 정확도보다 '같은 답이 나오게 하는' 효과
+- 이상 전표 14건으로는 지침서 변경의 재현율 효과를 판단할 수 없다 — 정답 데이터를 늘리는 것이 먼저
+
 ## 시작하기 (Windows)
 ```powershell
 python -m venv .venv ; .venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env        # OPENAI_API_KEY 를 직접 넣기 (채팅·코드에 쓰지 말 것)
 python -m pytest -q
-python -m factory.review.bench              # F1 (저장본이 있으면 비용 0)
-python -m factory.review.bench --evidence   # F2 (실행 기록 포함)
+python -m aieval.review.bench              # F1 (저장본이 있으면 비용 0)
+python -m aieval.review.bench --evidence   # F2 (실행 기록 포함)
 python benchmarks/xbrl/harness.py           # 실행 기록 다시 만들기 (옆 폴더 xbrl-checker 의 data 필요, 수 분)
+python benchmarks/xbrl/perf.py              # F4 성능 비교 (옆 폴더 xbrl-checker 의 output 필요, 비용 0)
+python benchmarks/jet/perf.py               # F4 성능 비교 (옆 폴더 jet-assistant 의 output 필요, 비용 0)
 ```
 
 ## 원칙
 - 평가 결과를 보고 검토자 지침서를 고치지 않는다 (사례에 맞추는 것이 됨) — 바꾸면 새 벤치마크로 잰다
 - 검토자의 지적은 사람이 판정한다 (헛경보와 진짜 버그가 섞여 나온다)
 - 도메인 단어는 검토자 지침이 아니라 벤치마크(`meta.json`)에만 둔다
+- '좋아졌다'는 짝지은 비교의 묶음 단위 신뢰구간이 0 위일 때만 말한다
+- 평가용 결과는 기록장에 남기고, 같은 버전을 다른 결과로 다시 재면 이유를 남긴다

@@ -4,7 +4,7 @@
 '이 건너뛰기 줄이 왜 978번이나?' 하고 찾는다 → 그 기록을 검토자에게 같이 보여 준다.
 도메인과 무관: 무엇을 어떻게 돌릴지는 벤치마크 쪽 harness 가 정한다.
 
-    python -m factory.review.trace <작업폴더> <대상파일들 JSON> <결과 JSON> <모듈> [인자…]
+    python -m aieval.review.trace <작업폴더> <대상파일들 JSON> <결과 JSON> <모듈> [인자…]
 """
 
 from __future__ import annotations

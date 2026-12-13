@@ -49,7 +49,7 @@ def excerpt(text: str, head: int = 30, tail: int = 15) -> str:
 def traced(tmp: Path, targets: list[str], module: str, *args: str) -> dict:
     out = tmp / f"trace_{module}.json"
     t0 = time.time()
-    r = subprocess.run([sys.executable, "-m", "factory.review.trace", str(tmp), json.dumps(targets), str(out), module, *args],
+    r = subprocess.run([sys.executable, "-m", "aieval.review.trace", str(tmp), json.dumps(targets), str(out), module, *args],
                        cwd=FACTORY, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800,
                        env={"PATH": "/usr/bin:/bin:/usr/local/bin", "PYTHONUTF8": "1", "HOME": str(Path.home())})
     counts = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}

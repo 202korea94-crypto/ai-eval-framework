@@ -55,7 +55,7 @@ def workspace(repo: Path, files: dict[str, str], corps: tuple[str, ...] | None =
 def traced(tmp: Path, targets: list[str], module: str, *args: str, timeout: int = 1800) -> dict:
     out = tmp / f"trace_{module.replace('.', '_')}_{len(list(tmp.glob('trace_*')))}.json"
     t0 = time.time()
-    r = subprocess.run([sys.executable, "-m", "factory.review.trace", str(tmp), json.dumps(targets), str(out), module, *args],
+    r = subprocess.run([sys.executable, "-m", "aieval.review.trace", str(tmp), json.dumps(targets), str(out), module, *args],
                        cwd=FACTORY, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
                        env={"PATH": "/usr/bin:/bin:/usr/local/bin", "PYTHONUTF8": "1", "HOME": str(Path.home())})
     counts = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}

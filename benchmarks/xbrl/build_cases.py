@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3] / "xbrl-checker"     # 기본: agent-factory 옆 폴더 (--repo 로 바꿈)
+ROOT = Path(__file__).resolve().parents[3] / "xbrl-checker"     # 기본: 이 저장소 옆 폴더 (--repo 로 바꿈)
 OUT = Path(__file__).resolve().parent / "cases"
 
 HISTORY = [   # 이력 주석 지우기 (원래 줄 → 바꿀 줄)

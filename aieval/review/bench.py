@@ -1,7 +1,7 @@
 """검토자 벤치마크 실행 — 정답 버그를 심은 사례로 검토자의 재현율·헛경보를 잰다.
 
-    python -m factory.review.bench                          # 기본: benchmarks/xbrl, 두 모델, 사례마다 3번
-    python -m factory.review.bench --bench benchmarks/xbrl --models gpt-5.4-2026-03-05 --runs 3
+    python -m aieval.review.bench                          # 기본: benchmarks/xbrl, 두 모델, 사례마다 3번
+    python -m aieval.review.bench --bench benchmarks/xbrl --models gpt-5.4-2026-03-05 --runs 3
 
 벤치마크 폴더 = meta.json(맥락·허용 줄 차이) + cases/*.json(파일·정답 줄). 도메인이 바뀌어도 이 코드는 그대로.
 채점 (코드): 정답 줄 ±tolerance 를 severity high·medium 으로 짚으면 '잡음'. 깨끗한 사례의 high·medium 지적 = 헛경보 후보(사람 판정)
@@ -16,8 +16,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from factory.review.reviewer import EVIDENCE_VERSION, PROMPT_VERSION, review
-from factory.settings import ROOT, get_settings
+from aieval.review.reviewer import EVIDENCE_VERSION, PROMPT_VERSION, review
+from aieval.settings import ROOT, get_settings
 
 CACHE = ROOT / "output" / "cache" / "review"
 MODELS = ["gpt-5.4-mini-2026-03-17", "gpt-5.4-2026-03-05"]

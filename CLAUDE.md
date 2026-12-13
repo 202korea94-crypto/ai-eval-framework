@@ -1,9 +1,9 @@
-# agent-factory 작업 규칙
+# aieval (AI 결과물 평가·검증 프레임워크) 작업 규칙
 
 사용자는 회계사(KICPA), 개발은 초보 — 쉬운 한국어로 설명하고, 이해하고 고칠 수 있는 코드로.
 
 ## 구조
-- `factory/` 공통 엔진 (도메인 단어 없음). `factory/review/` 검토 모듈
+- `aieval/` 공통 엔진 (도메인 단어 없음). `aieval/review/` 검토 모듈
 - `benchmarks/<도메인>/` 도메인별 평가: `meta.json`(맥락·허용 오차) + `cases/`(정답이 있는 사례) + `results.json`
 - `experiments/LOG.md` 실험 기록 (F1, F2 …)
 - 검사 대상 저장소(xbrl-checker 등)는 옆 폴더 — 이 저장소에서 고치지 않는다
@@ -14,8 +14,12 @@
 3. 사례에 버그 이력(커밋 메시지·E 번호·'첫 버전은' 같은 주석)을 남기지 않는다 — 답을 알려 주는 셈
 4. 숫자는 실제로 돌린 것만. 사례가 작으면 작다고 쓴다. 집계는 빠진 개수(실패·해석 못 함)를 함께 출력
 5. AI 의 출력은 구조화 JSON, 판정·채점은 코드, 최종 판단은 사람
-6. 키는 `.env` 에만, `factory/settings.py` 의 `SecretStr` 로 읽는다. `.env` 를 읽거나 출력하지 않는다
+6. 키는 `.env` 에만, `aieval/settings.py` 의 `SecretStr` 로 읽는다. `.env` 를 읽거나 출력하지 않는다
 7. 고친 뒤 `python -m pytest -q`, 끝나면 `experiments/LOG.md` 에 기록
 
 ## 보고
 수정한 파일 · 왜 · 테스트 결과 · 숫자 변화 · 남은 문제. 결론 먼저.
+
+## 성능 평가 (F4)
+- '좋아졌다'는 `aieval.perf.compare.paired` 의 묶음 단위 신뢰구간이 0 위일 때만 쓴다. 칸 단위 구간만 보고하지 않는다 (XBRL 에서 4배 좁게 나옴)
+- 평가용 결과는 `Ledger.record` 로 남긴다. EvalRerunError 를 allow_rerun 으로 넘길 때는 진짜 이유를 쓴다
