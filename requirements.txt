@@ -2,3 +2,5 @@
 openai>=1.40
 pydantic-settings>=2.3
 pytest>=8
+# 평가 대상 프로젝트를 직접 실행할 때 필요 (F6 JET 도메인 규칙·돌연변이, F4 XBRL 흔들림)
+pandas>=2.2

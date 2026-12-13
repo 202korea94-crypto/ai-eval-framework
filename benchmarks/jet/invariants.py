@@ -225,6 +225,10 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     try:
         ctx = build_ctx(args.repo.resolve(), args.data)
+    except ModuleNotFoundError as e:
+        print(f"JET 코드를 실행하려면 {e.name} 이(가) 필요합니다 — 가상환경을 켠 뒤 "
+              "python -m pip install -r requirements.txt")
+        return 2
     except Exception as e:
         res = [{"code": "실행", "kind": "구조", "ok": False, "n": -1, "examples": [f"{type(e).__name__}: {e}"[:300]]}]
     else:
