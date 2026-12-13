@@ -2,7 +2,7 @@
 
 import pytest
 
-from aieval.perf.compare import Pair, paired, stability
+from aieval.perf.compare import Pair, mcnemar_exact, paired, stability
 from aieval.perf.ledger import EvalRerunError, Ledger, Run, fingerprint
 
 
@@ -12,6 +12,16 @@ def test_paired_counts_and_verdict():
     assert r["only_b"] == 160 and r["only_a"] == 0 and r["verdict"].startswith("좋아짐")
     same = [Pair(str(i), str(i), i % 2 == 0, i % 2 == 1) for i in range(40)]              # 50% vs 50%, 서로 엇갈림
     assert paired(same)["verdict"].startswith("우연")
+
+
+def test_few_discordant_pairs_are_not_called_better():
+    # 계약서 test2 v3→v5: 30건 중 B만 맞음 4, A만 맞음 0 → 부트스트랩은 0 위지만 정확 검정 p = 0.125
+    pairs = [Pair(str(i), str(i), i < 14, i < 18) for i in range(30)]
+    r = paired(pairs)
+    assert r["ci_cluster"][0] > 0
+    assert round(mcnemar_exact(0, 4), 3) == 0.125
+    assert r["verdict"].startswith("판단 보류")
+    assert mcnemar_exact(0, 0) == 1.0 and mcnemar_exact(3, 3) == 1.0
 
 
 def test_cluster_ci_is_wider_when_items_move_together():

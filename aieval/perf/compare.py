@@ -5,10 +5,15 @@
 
 왜 묶음(cluster) 단위로 다시 뽑나: XBRL 은 표 하나의 칸들이 같은 판단(행·열)을 공유하고, JET 적요 검토는 40건씩 한 번에 AI 를 부른다.
 칸 하나하나를 독립인 척 다시 뽑으면 신뢰구간이 실제보다 좁아진다(과신). 그래서 표·묶음째로 다시 뽑는다 — 칸 단위 결과도 같이 보여 차이를 드러낸다.
+
+왜 정확 검정도 같이 보나: 엇갈린 건이 적으면(계약서 test2: 4 대 0) 부트스트랩이 과신한다 — 30건을 다시 뽑아도 그 4건이 거의 늘 들어가서
+구간 하한이 0 위로 올라간다. 엇갈린 건만 놓고 '동전 던지기였다면 이만큼 한쪽으로 쏠릴 확률'(McNemar 정확 검정)이 5% 미만이어야 한다.
+'좋아짐/나빠짐'은 두 조건을 모두 만족할 때만 쓴다.
 """
 
 from __future__ import annotations
 
+import math
 import random
 from collections import defaultdict
 from dataclasses import dataclass
@@ -42,21 +47,33 @@ def bootstrap_ci(pairs: list[Pair], by_cluster: bool, n_boot: int = 4000, seed: 
     return lo, hi
 
 
+def mcnemar_exact(only_a: int, only_b: int) -> float:
+    """엇갈린 건(A만 맞음·B만 맞음)이 반반일 때 이만큼 쏠릴 확률 (양쪽). 엇갈린 건이 없으면 1."""
+    n = only_a + only_b
+    if n == 0:
+        return 1.0
+    k = min(only_a, only_b)
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+
 def paired(pairs: list[Pair], n_boot: int = 4000, seed: int = 0) -> dict:
     """반환: 개수·정확도·차이·'A만 맞음/B만 맞음'·신뢰구간(묶음 단위, 칸 단위)·판정."""
     if not pairs:
         return {"n": 0, "verdict": "비교할 항목 없음"}
     lo, hi = bootstrap_ci(pairs, True, n_boot, seed)
     lo_i, hi_i = bootstrap_ci(pairs, False, n_boot, seed)
-    if lo > 0:
-        verdict = "좋아짐 (묶음 단위 95% 신뢰구간이 0 위)"
-    elif hi < 0:
-        verdict = "나빠짐 (신뢰구간이 0 아래)"
+    only_a = sum(p.a and not p.b for p in pairs)
+    only_b = sum(p.b and not p.a for p in pairs)
+    p_exact = mcnemar_exact(only_a, only_b)
+    if (lo > 0 or hi < 0) and p_exact < 0.05:
+        verdict = ("좋아짐" if lo > 0 else "나빠짐") + " (신뢰구간이 0 을 벗어나고 정확 검정 p < 0.05)"
+    elif lo > 0 or hi < 0:
+        verdict = f"판단 보류 — 신뢰구간은 0 을 벗어났지만 엇갈린 건이 {only_a + only_b}건뿐 (정확 검정 p = {p_exact:.2f})"
     else:
         verdict = "우연 범위와 구분 안 됨 (신뢰구간이 0 을 포함)"
     return {"n": len(pairs), "clusters": len({p.cluster for p in pairs}),
             "acc_a": sum(p.a for p in pairs) / len(pairs), "acc_b": sum(p.b for p in pairs) / len(pairs),
-            "diff": _diff(pairs), "only_a": sum(p.a and not p.b for p in pairs), "only_b": sum(p.b and not p.a for p in pairs),
+            "diff": _diff(pairs), "only_a": only_a, "only_b": only_b, "p_exact": p_exact,
             "ci_cluster": (lo, hi), "ci_item": (lo_i, hi_i), "verdict": verdict}
 
 
@@ -70,7 +87,7 @@ def fmt(r: dict, name_a: str, name_b: str) -> str:
         return f"{name_a} vs {name_b}: {r['verdict']}"
     p = lambda x: f"{x * 100:+.1f}%p" if abs(x) < 1 else f"{x:+.1%}"
     return (f"{name_a} {r['acc_a']:.1%} → {name_b} {r['acc_b']:.1%} (차이 {p(r['diff'])}) · {r['n']}항목 · 묶음 {r['clusters']}\n"
-            f"    {name_a}만 맞음 {r['only_a']} · {name_b}만 맞음 {r['only_b']}\n"
+            f"    {name_a}만 맞음 {r['only_a']} · {name_b}만 맞음 {r['only_b']} (정확 검정 p = {r['p_exact']:.3g})\n"
             f"    95% 신뢰구간  묶음 단위 [{p(r['ci_cluster'][0])}, {p(r['ci_cluster'][1])}]  "
             f"· 칸 단위(독립 가정) [{p(r['ci_item'][0])}, {p(r['ci_item'][1])}]\n"
             f"    → {r['verdict']}")

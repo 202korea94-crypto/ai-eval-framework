@@ -21,5 +21,6 @@
 수정한 파일 · 왜 · 테스트 결과 · 숫자 변화 · 남은 문제. 결론 먼저.
 
 ## 성능 평가 (F4)
-- '좋아졌다'는 `aieval.perf.compare.paired` 의 묶음 단위 신뢰구간이 0 위일 때만 쓴다. 칸 단위 구간만 보고하지 않는다 (XBRL 에서 4배 좁게 나옴)
+- '좋아졌다'는 `aieval.perf.compare.paired` 의 판정이 '좋아짐'일 때만 쓴다 (묶음 단위 신뢰구간 + 정확 검정). 칸 단위 구간만 보고하지 않는다 (XBRL 에서 4배 좁게 나옴). '판단 보류'를 '좋아짐'으로 바꿔 쓰지 않는다 (F5)
+- 평가 대상 프로젝트 폴더(jet-assistant, contract-to-action)에는 쓰지 않는다. 옛 버전 코드는 `git show` 로 임시 폴더에 꺼낸다 (F5)
 - 평가용 결과는 `Ledger.record` 로 남긴다. EvalRerunError 를 allow_rerun 으로 넘길 때는 진짜 이유를 쓴다
