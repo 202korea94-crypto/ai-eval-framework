@@ -15,7 +15,8 @@
 | 검토 모듈 ② 실행 기록 (줄별 실행 횟수 → 검토자에게) | `aieval/review/trace.py` | 완료 — F2 |
 | XBRL 실행 설정 (사례 코드를 실제 데이터로 돌림) | `benchmarks/xbrl/harness.py` | 완료 |
 | **검토 모듈 ③ 도메인 규칙 검사** (재수행·구조·대조군, AI 없음) | `aieval/review/invariants.py`, `benchmarks/jet/invariants.py` | 완료 — F6 |
-| **돌연변이 만들기·실행** (처음 보는 버그를 기계적으로 생성) | `aieval/review/mutate.py`, `benchmarks/jet/mutation.py` | 완료 — F6 |
+| **돌연변이 만들기·실행** (처음 보는 버그를 기계적으로 생성) | `aieval/review/mutate.py`, `aieval/review/campaign.py` | 완료 — F6·F7 |
+| 계약서 도메인 규칙 13개 + 돌연변이 측정 | `benchmarks/contract/invariants.py`, `mutation.py` | 완료 — F7 |
 | **성능 ① 짝지은 비교 + 묶음 부트스트랩 신뢰구간** | `aieval/perf/compare.py` | 완료 — F4 |
 | **성능 ② 평가 기록장 (평가용 한 번만, 재측정은 이유 기록)** | `aieval/perf/ledger.py` | 완료 — F4 |
 | XBRL·JET 성능 어댑터 (저장된 결과로 계산, AI 재호출 없음) | `benchmarks/*/perf.py` | 완료 — F4 |
@@ -43,6 +44,8 @@
 
 - 기존 테스트가 놓치고 규칙만 잡은 버그 6개: **금요일을 주말로 봄**, 수기 전표 판별 뒤집힘, 선별 점수 경계(≥3 → >3), 퇴사일 당일 처리, 시산표 기초+증감=기말 검사 무력화, 회사명 가리기 실패
 - 이미 알려진 JET 버그: '결산일 전표 빠짐(S1)'은 기존 테스트가 못 잡고 규칙(C-대사)이 잡음. 가린 이름 복원(J2)은 규칙 범위 밖이라 못 잡음
+- **계약서(F7)에서는 결과가 달랐다**: 결과가 바뀐 돌연변이 51개 중 기존 테스트 43 (84%) · 도메인 규칙 24 (47%) · 둘 중 하나 45 (88%), 규칙만 잡은 것 2개(+ 실제 데이터에서 프로그램이 죽는 것 1개).
+  계약서 테스트(139개)는 규칙 버전마다 경계 사례를 써 둬서 강하고, 계약서 규칙은 '애매하면 막는다'(Fail-Safe) 구조라 더 깐깐해지는 버그는 안전 규칙 위반이 아니다 — 그런 버그는 성능 평가(F5 의 '승인+입력' 비율)가 잡을 영역
 - 한계: 재수행 규칙은 사실상 기준의 독립 재구현이라 그 범위에서 강한 것은 당연하고, 기준 수만큼 비용이 든다. 데이터에서 드러나지 않는 버그(경계값 등)는 데이터 기반 검사로는 원리상 못 잡는다 — 테스트와 **함께** 쓰는 도구
 
 ## 성능 평가 결과 (F4 — 이미 있던 결과 파일을 다시 본 것)
@@ -77,7 +80,9 @@ python benchmarks/jet/perf.py               # F4 성능 비교 (옆 폴더 jet-a
 python benchmarks/contract/revalidate.py    # F5 규칙 v3~v6 재판정 (옆 폴더 contract-to-action 의 결과 CSV·data 필요, git 필요, 비용 0)
 python benchmarks/contract/perf.py          # F5 성능 비교
 python benchmarks/jet/invariants.py         # F6 도메인 규칙 검사 (깨끗한 코드 = 위반 0개)
-python benchmarks/jet/mutation.py --report  # F6 결과 요약 (다시 재려면 --report 없이, 수십 분)
+python benchmarks/jet/mutation.py --report  # F6 결과 요약 (다시 재려면 --report 없이, 집 PC 약 5분)
+python benchmarks/contract/invariants.py    # F7 계약서 도메인 규칙 (깨끗한 코드 = 위반 0개)
+python benchmarks/contract/mutation.py --report  # F7 결과 요약
 ```
 
 ## 원칙
