@@ -26,7 +26,9 @@ sys.path.insert(0, str(ROOT))
 from aieval.review.invariants import Invariant, run, summary  # noqa: E402
 
 
-def build_ctx(repo: Path, data: str) -> dict:
+def build_ctx(repo: Path, data: str, cache_dir: Path | None = None) -> dict:
+    """cache_dir: 분개장 읽기·전표 묶기(5초) 결과를 저장해 다시 쓴다. 열쇠 = ledger_data.py 와 분개장 파일의 지문 →
+    전표 묶기 코드가 바뀐(돌연변이) 경우엔 열쇠가 달라 새로 계산한다 (틀린 재사용이 생길 수 없음)."""
     sys.path.insert(0, str(repo))
     import config
     config.DATA_DIR = data
@@ -34,9 +36,25 @@ def build_ctx(repo: Path, data: str) -> dict:
     from jet_rules import apply_rules
     from ledger_data import load_counterparties, load_lines, load_trial_balance, load_users, to_entries
     from masking import Masker
-    lines, tb = load_lines(), load_trial_balance()
+    lines = entries = None
+    if cache_dir is not None:
+        import hashlib
+        import os
+        import pickle
+        h = hashlib.sha256((repo / "ledger_data.py").read_bytes() + (repo / data / "ledger.csv").read_bytes()).hexdigest()[:16]
+        cache = Path(cache_dir) / f"jet_entries_{data}_{h}.pkl"
+        if cache.exists():
+            lines, entries = pickle.loads(cache.read_bytes())
+    if entries is None:
+        lines = load_lines()
+        entries = to_entries(lines)
+        if cache_dir is not None:
+            Path(cache_dir).mkdir(parents=True, exist_ok=True)
+            tmp = cache.with_suffix(f".{os.getpid()}.tmp")           # 동시에 쓰는 작업끼리 부딪히지 않게
+            tmp.write_bytes(pickle.dumps((lines, entries)))
+            os.replace(tmp, cache)
+    tb = load_trial_balance()
     users, cps = load_users(), load_counterparties()
-    entries = to_entries(lines)
     result, info = apply_rules(entries, lines, users, cps)
     return {"config": config, "lines": lines, "tb": tb, "users": users, "cps": cps, "entries": entries,
             "result": result, "info": info, "reconcile": reconcile, "masker": Masker.from_reference(cps, users)}
@@ -222,9 +240,10 @@ def main(argv=None) -> int:
     ap.add_argument("--repo", type=Path, default=ROOT.parent / "jet-assistant")
     ap.add_argument("--data", default="data_test2")
     ap.add_argument("--json", action="store_true", help="결과를 JSON 한 줄로 (돌연변이 실행기용)")
+    ap.add_argument("--cache-dir", type=Path, default=None, help="전표 묶기 결과 저장 폴더 (돌연변이 실행기용)")
     args = ap.parse_args(argv)
     try:
-        ctx = build_ctx(args.repo.resolve(), args.data)
+        ctx = build_ctx(args.repo.resolve(), args.data, args.cache_dir)
     except ModuleNotFoundError as e:
         print(f"JET 코드를 실행하려면 {e.name} 이(가) 필요합니다 — 가상환경을 켠 뒤 "
               "python -m pip install -r requirements.txt")

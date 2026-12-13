@@ -116,13 +116,19 @@ def run_one(work: Path, m: Mutant, checks: dict[str, list[str]], timeout: int = 
         shutil.rmtree(work / "__pycache__", ignore_errors=True)
         target.write_text(m.source, encoding="utf-8")
         for name, cmd in checks.items():
-            try:
-                r = subprocess.run(cmd, cwd=work, env=env, capture_output=True, timeout=timeout)
-                out[name] = r.returncode != 0
-                out[f"{name}_out"] = r.stdout.decode("utf-8", "replace")[-20000:]
-            except subprocess.TimeoutExpired:
-                out[name] = True
-                out[f"{name}_out"] = "시간 초과"
+            # 명령 하나, 또는 단계 목록(빠른 것 먼저). 앞 단계가 잡으면 뒤 단계는 건너뜀 — 결과는 전부 돌린 것과 같다
+            stages = cmd if cmd and isinstance(cmd[0], list) else [cmd]
+            out[name], out[f"{name}_out"], out[f"{name}_stage"] = False, "", 0
+            for k, stage in enumerate(stages, 1):
+                try:
+                    r = subprocess.run(stage, cwd=work, env=env, capture_output=True, timeout=timeout)
+                    caught, text = r.returncode != 0, r.stdout.decode("utf-8", "replace")[-20000:]
+                except subprocess.TimeoutExpired:
+                    caught, text = True, "시간 초과"
+                out[f"{name}_out"] = text
+                if caught:
+                    out[name], out[f"{name}_stage"] = True, k
+                    break
     finally:
         target.write_bytes(original)
     return out

@@ -49,3 +49,20 @@ def test_run_one_cleans_leftover_mutant(tmp_path):
     r = run_one(tmp_path, m, {"check": [sys.executable, "-c", "import b, sys; sys.exit(b.Y != 1)"]}, pristine=pristine)
     assert r["check"] is False                                             # b.py 가 원본으로 돌아왔으므로 통과
     assert (tmp_path / "a.py").read_bytes() == b"X = 1\n"
+
+
+def test_run_one_stages_stop_at_first_catch(tmp_path):
+    # 단계 목록: 앞 단계가 잡으면 뒤 단계는 건너뜀, 못 잡으면 끝까지 → 판정은 전부 돌린 것과 같다
+    import sys
+    (tmp_path / "m.py").write_text("X = 1\n", encoding="utf-8")
+    m = [x for x in mutants(tmp_path / "m.py", "m.py") if x.op == "1 → 2"][0]
+    passes = [sys.executable, "-c", "pass"]
+    catches = [sys.executable, "-c", "import m, sys; sys.exit(m.X != 1)"]
+    marker = tmp_path / "ran.txt"
+    later = [sys.executable, "-c", f"open(r'{marker}', 'w').write('x')"]
+    r = run_one(tmp_path, m, {"t": [catches, later]})
+    assert r["t"] is True and r["t_stage"] == 1 and not marker.exists()
+    r = run_one(tmp_path, m, {"t": [passes, catches]})
+    assert r["t"] is True and r["t_stage"] == 2
+    r = run_one(tmp_path, m, {"t": [passes, passes]})
+    assert r["t"] is False

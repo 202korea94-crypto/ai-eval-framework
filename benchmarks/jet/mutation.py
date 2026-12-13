@@ -24,6 +24,9 @@ sys.path.insert(0, str(ROOT))
 from aieval.review.mutate import done_ids, file_hash, mutants, run_one, sample  # noqa: E402
 
 TARGETS = ["jet_rules.py", "integrity.py", "masking.py", "ledger_data.py"]
+# 비튼 파일과 직접 관련된 빠른 테스트 (먼저 돌림). 못 잡으면 나머지 테스트를 전부 돌린다 → 결과는 전체 실행과 같음
+QUICK_TESTS = {"jet_rules.py": ["tests/test_rules.py"], "integrity.py": ["tests/test_integrity.py"],
+               "ledger_data.py": ["tests/test_rules.py"], "masking.py": []}
 OUT = ROOT / "output" / "mutation"
 SEED = 0
 
@@ -35,16 +38,22 @@ def make_work(repo: Path, dst: Path):
     (dst / "output").mkdir()
 
 
-def checks(work: Path) -> dict[str, list[str]]:
-    return {"tests": [sys.executable, "-m", "pytest", "tests", "-x", "-q", "-p", "no:cacheprovider"],
-            "invariants": [sys.executable, str(HERE / "invariants.py"), "--repo", str(work), "--json"]}
+def checks(work: Path, target: str | None = None):
+    pytest = [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider"]
+    quick = QUICK_TESTS.get(target, [])
+    rest = sorted(str(p.relative_to(work)).replace("\\", "/") for p in (work / "tests").glob("test_*.py"))
+    rest = [t for t in rest if t not in quick]
+    tests = ([pytest + quick] if quick else []) + [pytest + rest]
+    return {"tests": tests,
+            "invariants": [sys.executable, str(HERE / "invariants.py"), "--repo", str(work), "--json",
+                           "--cache-dir", str(OUT / "cache")]}
 
 
-def run(repo: Path, n: int, workers: int):
+def run(repo: Path, n: int, workers: int, name: str = "jet"):
     OUT.mkdir(parents=True, exist_ok=True)
     meta = {"invariants_sha": file_hash(HERE / "invariants.py"), "seed": SEED, "n": n, "targets": TARGETS,
             "target_sha": {t: file_hash(repo / t) for t in TARGETS}}
-    meta_path = OUT / "jet_meta.json"
+    meta_path = OUT / f"{name}_meta.json"
     if meta_path.exists():
         old = json.loads(meta_path.read_text(encoding="utf-8"))
         if old != meta:
@@ -52,7 +61,7 @@ def run(repo: Path, n: int, workers: int):
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     allm = [m for t in TARGETS for m in mutants(repo / t, t)]
     chosen = sample(allm, n, SEED)
-    out_path = OUT / "jet.jsonl"
+    out_path = OUT / f"{name}.jsonl"
     todo = [m for m in chosen if m.id not in done_ids(out_path)]
     print(f"돌연변이 전체 {len(allm)}개 → 표본 {len(chosen)}개, 남은 것 {len(todo)}개", flush=True)
     works = [OUT / f"work{i}" for i in range(workers)]
@@ -64,11 +73,18 @@ def run(repo: Path, n: int, workers: int):
     clean = json.loads(__import__("subprocess").run(checks(works[0])["invariants"], capture_output=True).stdout)
     if not all(r["ok"] for r in clean["results"]):
         raise SystemExit("깨끗한 작업 폴더에서 도메인 규칙 위반 — 작업 폴더가 오염됐거나 규칙이 바뀜")
-    (OUT / "jet_clean.json").write_text(json.dumps({"fingerprint": clean["fingerprint"]}), encoding="utf-8")
+    import subprocess
+    for stage in checks(works[0])["tests"]:                  # 깨끗한 코드에서 테스트가 실패하면 모든 돌연변이를 '잡음'으로 잘못 센다
+        r = subprocess.run(stage, cwd=works[0], capture_output=True)
+        if r.returncode != 0:
+            raise SystemExit("깨끗한 코드에서 JET 테스트가 실패합니다 — 패키지가 빠졌을 수 있습니다:\n"
+                             "  python -m pip install -r ../jet-assistant/requirements.txt\n"
+                             + r.stdout.decode("utf-8", "replace")[-800:])
+    (OUT / f"{name}_clean.json").write_text(json.dumps({"fingerprint": clean["fingerprint"]}), encoding="utf-8")
 
     def worker(i):
         for k, m in enumerate(todo[i::workers]):
-            r = run_one(works[i], m, checks(works[i]), pristine=pristine)
+            r = run_one(works[i], m, checks(works[i], m.file), pristine=pristine)
             with out_path.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(r, ensure_ascii=False) + "\n")
             print(f"[{i}] {k + 1} {m.id} {m.op} tests={r['tests']} inv={r['invariants']}", flush=True)
@@ -87,9 +103,9 @@ def classify(r: dict, clean_fp: str) -> dict:
     return {"crash": crashed, "silent": inv.get("fingerprint") == clean_fp and not crashed, "failed": failed}
 
 
-def report():
-    rows = [json.loads(l) for l in (OUT / "jet.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-    clean_fp = json.loads((OUT / "jet_clean.json").read_text(encoding="utf-8"))["fingerprint"]
+def report(name: str = "jet"):
+    rows = [json.loads(l) for l in (OUT / f"{name}.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    clean_fp = json.loads((OUT / f"{name}_clean.json").read_text(encoding="utf-8"))["fingerprint"]
     for r in rows:
         r.update(classify(r, clean_fp))
     n = len(rows)
@@ -119,7 +135,7 @@ def report():
     for r in [r for r in live if not t(r) and not i(r)]:
         print(f"  {r['id']}  {r['op']}")
     from aieval.perf.ledger import Ledger, Run, fingerprint
-    meta = json.loads((OUT / "jet_meta.json").read_text(encoding="utf-8"))
+    meta = json.loads((OUT / f"{name}_meta.json").read_text(encoding="utf-8"))
     led = Ledger(HERE / "mutation_runs.jsonl")
     for name, fn in (("기존 테스트", t), ("도메인 규칙", i)):
         status = led.record(Run("jet", f"돌연변이 검출 — {name}", meta["invariants_sha"], "eval",
@@ -130,17 +146,36 @@ def report():
     return rows
 
 
+def compare(a: str, b: str):
+    """두 실행의 돌연변이별 판정 비교 — 속도 개선 뒤에도 결과가 같은지 확인용."""
+    load = lambda n: {r["id"]: r for r in map(json.loads, (OUT / f"{n}.jsonl").read_text(encoding="utf-8").splitlines()) if r}
+    ra, rb = load(a), load(b)
+    common = sorted(set(ra) & set(rb))
+    diff = [(i, k, ra[i][k], rb[i][k]) for i in common for k in ("tests", "invariants") if ra[i][k] != rb[i][k]]
+    print(f"{a} vs {b}: 공통 {len(common)}개, 판정이 다른 것 {len(diff)}개")
+    for d in diff[:20]:
+        print("  ", d)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", type=Path, default=ROOT.parent / "jet-assistant")
     ap.add_argument("--n", type=int, default=160)
-    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--workers", type=int, default=max(1, (__import__("os").cpu_count() or 2) - 1),
+                    help="동시에 돌릴 작업 수 (기본: CPU 수 − 1)")
+    ap.add_argument("--name", default="jet", help="결과 파일 이름 (output/mutation/<이름>.jsonl)")
+    ap.add_argument("--compare", default=None, help="다른 결과 파일과 돌연변이별 판정이 같은지 비교")
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args(argv)
-    if args.report:
-        report()
+    if args.compare:
+        compare(args.name, args.compare)
+    elif args.report:
+        report(args.name)
     else:
-        run(args.repo.resolve(), args.n, args.workers)
+        import time
+        t0 = time.time()
+        run(args.repo.resolve(), args.n, args.workers, args.name)
+        print(f"걸린 시간 {(time.time() - t0) / 60:.1f}분 (작업 {args.workers}개 동시)")
     return 0
 
 
