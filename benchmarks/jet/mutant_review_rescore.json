@@ -1,0 +1,485 @@
+{
+ "domain": "jet",
+ "samples": [
+  0,
+  1,
+  2
+ ],
+ "rows": {
+  "integrity.py:49:23": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "integrity.py:50:24": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "integrity.py:54:62": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "integrity.py:66:11": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "integrity.py:75:17": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "integrity.py:81:26": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    false,
+    true
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "integrity.py:81:43": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    false,
+    true
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:116:91": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:117:126": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "jet_rules.py:140:100": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:152:48": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:168:50": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:203:109": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:222:17": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "jet_rules.py:235:140": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:245:133": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:245:161": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:250:166": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:260:25": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:263:69": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:317:71": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:53:29": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:75:9": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:80:180": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "jet_rules.py:95:158": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  }
+ }
+}

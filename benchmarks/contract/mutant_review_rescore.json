@@ -1,0 +1,485 @@
+{
+ "domain": "contract",
+ "samples": [
+  0,
+  1,
+  2
+ ],
+ "rows": {
+  "renewal_rules.py:121:69": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "renewal_rules.py:190:152": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:192:91": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:222:53": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:222:73": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    false,
+    false
+   ],
+   "new": [
+    true,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    false,
+    false
+   ]
+  },
+  "renewal_rules.py:223:119": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:223:120": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:223:122": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:223:74": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:225:54": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "renewal_rules.py:239:97": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:242:57": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:244:141": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:360:157": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:383:161": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:436:164": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:451:165": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:459:166": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:463:144": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:466:138": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:53:16": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:53:18": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:53:19": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:53:23": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "renewal_rules.py:53:25": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  }
+ }
+}

@@ -1,0 +1,1378 @@
+{
+ "domain": "xbrl",
+ "samples": [
+  0,
+  1,
+  2
+ ],
+ "rows": {
+  "app/recommender/chooser.py:106:24": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:106:25": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/chooser.py:106:26": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/chooser.py:106:37": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:106:38": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:119:27": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    false,
+    true,
+    true
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:119:39": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    false,
+    false
+   ]
+  },
+  "app/recommender/chooser.py:119:40": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    false,
+    true,
+    true
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:127:41": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    false,
+    true,
+    true
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:127:47": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    false,
+    true,
+    true
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:127:48": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    false,
+    true,
+    true
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:142:18": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:143:10": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:146:11": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:150:12": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:152:28": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:152:29": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:152:42": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:152:54": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:152:55": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:153:50": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:158:13": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:183:44": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:184:14": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:186:34": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:197:16": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/chooser.py:197:17": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/chooser.py:25:1": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:84:22": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:84:23": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/chooser.py:84:60": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:120:45": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/decisions.py:120:56": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:120:57": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:129:21": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:129:22": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    true,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:131:33": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:131:34": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:139:24": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/decisions.py:139:25": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:141:36": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/decisions.py:141:37": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:147:26": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:152:46": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:152:47": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/decisions.py:152:49": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:160:12": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:160:38": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/decisions.py:160:39": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    false,
+    true,
+    true
+   ],
+   "new": [
+    false,
+    true,
+    true
+   ],
+   "raw": [
+    false,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:38:1": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/decisions.py:38:2": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/decisions.py:45:14": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:45:15": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/decisions.py:45:7": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:46:16": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/decisions.py:46:31": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    false
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    false,
+    false,
+    false
+   ]
+  },
+  "app/recommender/decisions.py:46:59": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/decisions.py:87:18": {
+   "tests": false,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    false
+   ],
+   "new": [
+    true,
+    true,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    false
+   ]
+  },
+  "app/recommender/review.py:20:1": {
+   "tests": true,
+   "invariants": false,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/review.py:20:13": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/review.py:20:17": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/review.py:20:5": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/review.py:32:10": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/review.py:32:14": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/review.py:32:15": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/review.py:36:18": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/review.py:36:7": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    true,
+    true,
+    true
+   ],
+   "new": [
+    true,
+    true,
+    true
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/review.py:38:11": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    true
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/review.py:38:12": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    true
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/review.py:39:16": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    true
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/review.py:39:3": {
+   "tests": false,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    true
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  },
+  "app/recommender/review.py:39:8": {
+   "tests": true,
+   "invariants": true,
+   "old": [
+    false,
+    false,
+    true
+   ],
+   "new": [
+    false,
+    false,
+    false
+   ],
+   "raw": [
+    true,
+    true,
+    true
+   ]
+  }
+ }
+}

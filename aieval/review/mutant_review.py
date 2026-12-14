@@ -244,7 +244,7 @@ def stability(domains=("jet", "contract")) -> None:
     allk = []
     print("\n[F9] AI 검토자 흔들림 — 같은 돌연변이를 회차마다 다시 물음")
     for d in domains:
-        files = sorted((ROOT / "benchmarks" / d).glob("mutant_review*.json"))
+        files = sorted(f for f in (ROOT / "benchmarks" / d).glob("mutant_review*.json") if "rescore" not in f.name)
         runs = [json.loads(f.read_text(encoding="utf-8")) for f in files]
         runs = sorted(runs, key=lambda x: x.get("sample", 0))
         if len(runs) < 2:
@@ -278,6 +278,74 @@ def stability(domains=("jet", "contract")) -> None:
         both = sum(r["tests"] or r["invariants"] for *_, r in allk)
         print(f"  비교: 기존 테스트 {t} · 도메인 규칙 {i} · 테스트+규칙 {both} (늘 같은 결과)")
         print(f"  '매번 잡는' AI + 테스트 + 규칙: {sum((v == R) or r['tests'] or r['invariants'] for _, _, v, R, r in allk)} / {n}")
+
+
+class _NoAPI:
+    """다시 채점은 저장된 응답만 쓴다 — 저장본이 없으면 API 를 부르지 않고 실패하게 한다."""
+    def __getattr__(self, name):
+        raise RuntimeError("저장된 응답 없음 (다시 채점은 API 를 부르지 않음)")
+
+
+def rescore(domain: str, repo: Path, tol: int = 1) -> dict:
+    """F13: '원래 있던 지적'을 원본 검토 1회가 아니라 저장된 모든 회차의 합집합으로 정해 다시 채점 (API 비용 0).
+    왜: F12 에서 원본 검토도 회차마다 바뀌어, 같은 지적이 어떤 회차엔 빠지고 어떤 회차엔 점수에 들어갔다 (점수 12%p 출렁임).
+    합집합 기준은 회차마다 같은 기준을 쓰고, AI 에 더 엄격한 쪽 (한 번이라도 원본에서 지적한 줄이면 뺀다)."""
+    spec = load_spec(domain)
+    meta = json.loads((spec.out / f"{spec.name}_meta.json").read_text(encoding="utf-8"))
+    for t, h in meta["target_sha"].items():
+        if file_hash(repo / t) != h:
+            raise SystemExit(f"{t} 가 돌연변이를 만든 버전과 다릅니다")
+    context = json.loads((ROOT / "benchmarks" / domain / "meta.json").read_text(encoding="utf-8"))["context"]
+    runs = sorted((json.loads(f.read_text(encoding="utf-8")) for f in (ROOT / "benchmarks" / domain).glob("mutant_review*.json")
+                   if "rescore" not in f.name), key=lambda x: x.get("sample", 0))
+    files = sorted({r["id"].rsplit(":", 2)[0] for r in runs[0]["rows"]})
+    clean_lines = {}
+    for f in files:
+        lines = set()
+        for x in runs:
+            res = review(_NoAPI(), x["model"], {f: (repo / f).read_text(encoding="utf-8")}, context, CACHE, sample=x.get("sample", 0))
+            if res.get("error") or not res.get("cached"):
+                raise SystemExit(f"{f} 회차 {x.get('sample', 0)} 원본 검토 저장본 없음 — 다시 채점 중단")
+            lines |= {int(c.get("line", -99)) for c in res["findings"] if c.get("severity") in SEVERE and c.get("file") == f}
+        clean_lines[f] = lines
+    out = {"domain": domain, "samples": [x.get("sample", 0) for x in runs], "rows": {}}
+    for x in runs:
+        for r in x["rows"]:
+            if r.get("error"):
+                continue
+            f = r["id"].rsplit(":", 2)[0]
+            new = [h for h in r["ai_findings"] if not any(abs(int(h["line"]) - cl) <= tol for cl in clean_lines[f])]
+            d = out["rows"].setdefault(r["id"], {"tests": r["tests"], "invariants": r["invariants"], "old": [], "new": [], "raw": []})
+            d["old"].append(r["ai"]); d["new"].append(bool(new)); d["raw"].append(r["ai_raw"])
+    (ROOT / "benchmarks" / domain / "mutant_review_rescore.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    return out
+
+
+def rescore_report(results: list[dict]) -> None:
+    print("\n[F13] 다시 채점 — '원래 있던 지적' = 원본 검토 모든 회차의 합집합 (API 비용 0)")
+    allr = []
+    for res in results:
+        rows = list(res["rows"].values())
+        allr += rows
+        _rescore_table(res["domain"], rows)
+    if len(results) > 1:
+        _rescore_table("합계", allr)
+
+
+def _rescore_table(name, rows):
+    n, R = len(rows), len(rows[0]["new"])
+    c = lambda f: sum(1 for r in rows if f(r))
+    per = lambda k: " · ".join(f"{sum(r[k][j] for r in rows) / n:.0%}" for j in range(R))
+    tr = lambda r: r["tests"] or r["invariants"]
+    print(f"\n■ {name} ({n}개 × {R}회)")
+    print(f"  회차별 AI — 예전 채점 {per('old')}  →  새 채점 {per('new')}")
+    print(f"  매번 잡음 — 예전 {c(lambda r: all(r['old']))} ({c(lambda r: all(r['old'])) / n:.0%}) → 새 {c(lambda r: all(r['new']))} ({c(lambda r: all(r['new'])) / n:.0%})"
+          f" · 가끔 {c(lambda r: any(r['new']) and not all(r['new']))} · 한 번도 {c(lambda r: not any(r['new']))}")
+    print(f"  1회차(F8·F11 기준) 셋 다 합치면: 예전 {c(lambda r: tr(r) or r['old'][0])} → 새 {c(lambda r: tr(r) or r['new'][0])} / {n}"
+          f" · '매번 잡는' AI + 테스트 + 규칙: {c(lambda r: tr(r) or all(r['new']))} / {n}")
+    gap = [r for r in rows if not tr(r)]
+    if gap:
+        print(f"  테스트·규칙이 놓친 {len(gap)}개: 새 채점 매번 {sum(all(r['new']) for r in gap)} · 한 번 이상 {sum(any(r['new']) for r in gap)}")
 
 
 def main(argv=None) -> int:
