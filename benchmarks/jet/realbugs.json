@@ -1,0 +1,90 @@
+{
+ "domain": "jet",
+ "skipped": [],
+ "rows": [
+  {
+   "id": "j1_export_unreviewed",
+   "origin": "실제",
+   "files": [
+    "review_view.py"
+   ],
+   "rules_scope": false,
+   "tests": true,
+   "invariants": false,
+   "tests_out": " 문안 회사 회신 감사인 결론 검토자\\n0  JE2  ⚠ 통제 우회·유용 의심   5  입력자=승인자 또는 미승인  ...                       \\n1  JE1          적요 이상   0                  ...                       \\n\\n[2 rows x 25 columns])\r\nE        +      where <function client_export at 0x0000023B84C0D120> = V.client_export\r\n\r\ntests\\test_workpaper.py:95: AssertionError\r\n=========================== short test summary info ===========================\r\nFAILED tests\\test_workpaper.py::test_unreviewed_or_unfixed_drafts_are_not_exported\r\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\r\n1 failed, 99 passed in 6.73s\r\n",
+   "invariants_out": ""
+  },
+  {
+   "id": "j2_unmask_space",
+   "origin": "실제",
+   "files": [
+    "masking.py"
+   ],
+   "rules_scope": true,
+   "tests": false,
+   "invariants": false,
+   "tests_out": "",
+   "invariants_out": ""
+  },
+  {
+   "id": "j3_topics_contained",
+   "origin": "실제",
+   "files": [
+    "inquiry_drafter.py"
+   ],
+   "rules_scope": false,
+   "tests": true,
+   "invariants": false,
+   "tests_out": "주제(R06)에 포함되므로 빠짐\r\n>       assert to_topics([\"R06\", \"R09\"], None) == [\"이 계정으로 처리한 사유와 거래 내용\"]\r\nE       AssertionError: assert ['이 계정으로 처리한 ... 내용', '거래 내용'] == ['이 계정으로 처리한 사유와 거래 내용']\r\nE         \r\nE         Left contains one more item: '거래 내용'\r\nE         Use -v to get more diff\r\n\r\ntests\\test_inquiry.py:175: AssertionError\r\n=========================== short test summary info ===========================\r\nFAILED tests\\test_inquiry.py::test_to_topics_merges_overlapping_topics - Asse...\r\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\r\n1 failed, 29 passed in 2.72s\r\n",
+   "invariants_out": ""
+  },
+  {
+   "id": "j4_criteria_leak",
+   "origin": "실제",
+   "files": [
+    "inquiry_drafter.py"
+   ],
+   "rules_scope": false,
+   "tests": true,
+   "invariants": false,
+   "tests_out": "       assert set(p) == {\"entry_id\", \"topics\", \"lines\", \"description\"}\r\nE       AssertionError: assert {'criteria', ...es', 'topics'} == {'description...es', 'topics'}\r\nE         \r\nE         Extra items in the left set:\r\nE         'criteria'\r\nE         Use -v to get more diff\r\n\r\ntests\\test_inquiry.py:145: AssertionError\r\n=========================== short test summary info ===========================\r\nFAILED tests\\test_inquiry.py::test_q3_payload_has_no_criteria_or_narrative_judgment\r\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\r\n1 failed, 24 passed in 2.66s\r\n",
+   "invariants_out": ""
+  },
+  {
+   "id": "s1_year_end_excluded",
+   "origin": "인공",
+   "files": [
+    "integrity.py"
+   ],
+   "rules_scope": true,
+   "tests": false,
+   "invariants": true,
+   "tests_out": "",
+   "invariants_out": "\"재수행\", \"ok\": true, \"n\": 0, \"examples\": []}, {\"code\": \"S-점수\", \"kind\": \"구조\", \"ok\": true, \"n\": 0, \"examples\": []}, {\"code\": \"S-선별\", \"kind\": \"구조\", \"ok\": true, \"n\": 0, \"examples\": []}, {\"code\": \"S-모집단\", \"kind\": \"구조\", \"ok\": true, \"n\": 0, \"examples\": []}, {\"code\": \"S-집계\", \"kind\": \"구조\", \"ok\": true, \"n\": 0, \"examples\": []}, {\"code\": \"C-대사\", \"kind\": \"대조군\", \"ok\": false, \"n\": 1, \"examples\": [\"대사 FAIL 인데 직접 계산한 전표 차대 일치 = True\"]}, {\"code\": \"C-망가뜨림\", \"kind\": \"대조군\", \"ok\": true, \"n\": 0, \"examples\": []}, {\"code\": \"C-가리기\", \"kind\": \"대조군\", \"ok\": true, \"n\": 0, \"examples\": []}], \"fingerprint\": \"4e5f1d9ee52eeada\"}\r\n"
+  },
+  {
+   "id": "s2_found_mixed_groups",
+   "origin": "인공",
+   "files": [
+    "evaluate.py"
+   ],
+   "rules_scope": false,
+   "tests": false,
+   "invariants": false,
+   "tests_out": "",
+   "invariants_out": ""
+  },
+  {
+   "id": "s3_saturday_missed",
+   "origin": "인공",
+   "files": [
+    "jet_rules.py"
+   ],
+   "rules_scope": true,
+   "tests": true,
+   "invariants": true,
+   "tests_out": "2025, 3, 15), entered=sat),\r\n                    expense(\"JE2\", posting=date(2025, 3, 15), entered=sat, source=\"자동\")) == {\"JE1\"}\r\nE       AssertionError: assert set() == {'JE1'}\r\nE         \r\nE         Extra items in the right set:\r\nE         'JE1'\r\nE         Use -v to get more diff\r\n\r\ntests\\test_rules.py:35: AssertionError\r\n=========================== short test summary info ===========================\r\nFAILED tests\\test_rules.py::test_r02_weekend_manual_only - AssertionError: as...\r\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\r\n1 failed, 56 passed in 6.31s\r\n",
+   "invariants_out": "es\": []}, {\"code\": \"V-R21\", \"kind\": \"재수행\", \"ok\": true, \"n\": 0, \"examples\": []}, {\"code\": \"S-점수\", \"kind\": \"구조\", \"ok\": true, \"n\": 0, \"examples\": []}, {\"code\": \"S-선별\", \"kind\": \"구조\", \"ok\": true, \"n\": 0, \"examples\": []}, {\"code\": \"S-모집단\", \"kind\": \"구조\", \"ok\": true, \"n\": 0, \"examples\": []}, {\"code\": \"S-집계\", \"kind\": \"구조\", \"ok\": true, \"n\": 0, \"examples\": []}, {\"code\": \"C-대사\", \"kind\": \"대조군\", \"ok\": true, \"n\": 0, \"examples\": []}, {\"code\": \"C-망가뜨림\", \"kind\": \"대조군\", \"ok\": true, \"n\": 0, \"examples\": []}, {\"code\": \"C-가리기\", \"kind\": \"대조군\", \"ok\": true, \"n\": 0, \"examples\": []}], \"fingerprint\": \"60f725390c1e6988\"}\r\n"
+  }
+ ]
+}

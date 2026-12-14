@@ -11,11 +11,12 @@
 - 검증 통제: "이 버그를 잡을 수 있나?" — AI 검토자 · 기존 테스트 · 도메인 규칙(감사의 재수행)을 같은 버그로 비교
 - 성능 평가: "바꾼 뒤 정말 좋아졌나?" — 같은 항목끼리 짝지어 비교, 우연인지 판정, 평가용 데이터는 한 번만
 
-**핵심 결과** (모두 `experiments/LOG.md` F1~F13)
+**핵심 결과** (모두 `experiments/LOG.md` F1~F14)
 
 | 발견 | 근거 |
 |---|---|
 | 세 검증 방법은 서로 다른 버그를 잡고, **함께 쓰면 98%** | 같은 돌연변이 50개: 기존 테스트 84% · 도메인 규칙 54% · AI 검토자 84~90% (F8, 채점 기준을 엄격히 고정하면 84% — F13). AI 는 3번 물으면 매번 잡는 것 82% (F9) |
+| 단, **실제 버그에서는 자동 방법이 대부분 못 잡았다** | 실제 버그 6개 중 버그 당시 자동으로 잡을 수 있던 것은 AI 2개뿐. 테스트가 잡은 4개는 모두 고친 뒤 추가한 회귀 테스트였다(커밋 기록으로 확인). 나머지는 사람이 데이터를 돌려 보다 찾음 (F14) |
 | AI 검토자는 **테스트·규칙의 빈틈을 메운다** | XBRL 추천기 72개: 테스트 56% · 규칙 65% · AI 64% → 셋 다 92%. 테스트·규칙이 놓친 20개 중 AI 14개, 모두 바뀐 줄을 정확히 짚음 (F11) |
 | AI 의 '흔들림' 대부분은 **채점 방식의 흔들림**이었다 | 원본 검토 3회 합집합으로 기준을 고정하자 회차 간 폭 XBRL 12 → 2%p, JET 8 → 0%p. 점수는 내려갔지만(90 → 84%) 그대로 채택 (F12·F13) |
 | **측정 기준이 순위를 바꾼다** | AI 검토자: 기계 돌연변이 84~90% vs 실제·사람이 정한 버그 57% (실제 4개 + 미리 정한 인공 3개) — 돌연변이는 주석·이름과 어긋나는 버그라 AI에 유리 (F3·F8) |
@@ -46,7 +47,7 @@ aieval/                       도메인과 무관한 공통 엔진
     ├── compare.py            짝지은 비교, 묶음 신뢰구간 + 정확 검정
     └── ledger.py             평가 기록장 (평가용은 한 번만)
 benchmarks/<도메인>/           도메인 지식은 여기에만 (xbrl · jet · contract)
-experiments/LOG.md            F1~F13 실험 기록 (틀린 가설 포함)
+experiments/LOG.md            F1~F14 실험 기록 (틀린 가설 포함)
 ```
 
 평가 대상 프로젝트(별도 저장소): `contract-to-action` (계약서 → 업무), `jet-assistant` (전표 테스트), `xbrl-checker` (XBRL 태깅 검증기·추천기)
@@ -77,6 +78,7 @@ experiments/LOG.md            F1~F13 실험 기록 (틀린 가설 포함)
 | XBRL 추천기에도 AI 검토자 (테스트·규칙이 놓친 20개 메우기) | `mutant_review.py --domain xbrl` | 완료 — F11 |
 | XBRL 추천기 AI 흔들림 3회 | `mutant_review.py --domain xbrl --sample 1·2` | 완료 — F12 |
 | 채점 기준 고정 (원본 검토 3회 합집합) 후 다시 채점 | `mutant_review.rescore` | 완료 — F13 (API 비용 0) |
+| 실제·사람이 정한 버그 12개로 테스트·규칙 측정 (회귀 테스트 구분) | `aieval/review/realbugs.py` | 완료 — F14 |
 | **성능 ① 짝지은 비교 + 묶음 부트스트랩 신뢰구간** | `aieval/perf/compare.py` | 완료 — F4 |
 | **성능 ② 평가 기록장 (평가용 한 번만, 재측정은 이유 기록)** | `aieval/perf/ledger.py` | 완료 — F4 |
 | XBRL·JET 성능 어댑터 (저장된 결과로 계산, AI 재호출 없음) | `benchmarks/*/perf.py` | 완료 — F4 |
@@ -163,6 +165,7 @@ python -m aieval.review.mutant_review --report   # F8 세 방법 비교 (저장�
 python -m aieval.review.mutant_review --stability  # F9 AI 흔들림 (저장본, 비용 0)
 python -c "from aieval.review.mutant_review import report; report(['xbrl'])"  # F11 XBRL 추천기 (저장본, 비용 0)
 python -c "from pathlib import Path; from aieval.review.mutant_review import rescore, rescore_report as R; R([rescore('jet', Path('../jet-assistant')), rescore('contract', Path('../contract-to-action'))]); R([rescore('xbrl', Path('../xbrl-checker'))])"  # F13 다시 채점 (저장본, 비용 0)
+python -m aieval.review.realbugs --report      # F14 실제 버그 — 테스트·규칙·AI (저장본, 비용 0)
 ```
 
 ## 원칙

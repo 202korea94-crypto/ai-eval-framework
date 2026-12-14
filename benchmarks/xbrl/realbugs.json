@@ -1,0 +1,67 @@
+{
+ "domain": "xbrl",
+ "skipped": [],
+ "rows": [
+  {
+   "id": "e18_dims_scoring",
+   "origin": "재구성",
+   "files": [
+    "scripts/rec_baseline.py"
+   ],
+   "rules_scope": false,
+   "tests": false,
+   "invariants": false,
+   "tests_out": "",
+   "invariants_out": ""
+  },
+  {
+   "id": "e18_lexicon_leak",
+   "origin": "재구성",
+   "files": [
+    "scripts/rec_baseline.py"
+   ],
+   "rules_scope": false,
+   "tests": false,
+   "invariants": false,
+   "tests_out": "",
+   "invariants_out": ""
+  },
+  {
+   "id": "e18_prior_missing",
+   "origin": "재구성",
+   "files": [
+    "scripts/rec_baseline.py"
+   ],
+   "rules_scope": false,
+   "tests": false,
+   "invariants": false,
+   "tests_out": "",
+   "invariants_out": ""
+  },
+  {
+   "id": "e20_extension_scoring",
+   "origin": "실제",
+   "files": [
+    "scripts/rec_report.py"
+   ],
+   "rules_scope": false,
+   "tests": true,
+   "invariants": false,
+   "tests_out": "olsMember\", \"entity1:ToolsMember\")      # 이월: 그 회사 작년 확장을 그대로\r\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nE       AssertionError: assert False\r\nE        +  where False = <function right at 0x000002D07CA10460>('entity1:ToolsMember', 'entity1:ToolsMember')\r\n\r\ntests\\test_chooser.py:112: AssertionError\r\n=========================== short test summary info ===========================\r\nFAILED tests\\test_chooser.py::test_report_right_accepts_carried_company_extension\r\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\r\n1 failed, 8 passed in 0.24s\r\n",
+   "invariants_out": ""
+  },
+  {
+   "id": "e21_truncation",
+   "origin": "실제",
+   "files": [
+    "scripts/arelle_validate.py",
+    "scripts/compare_validation.py"
+   ],
+   "rules_scope": false,
+   "tests": false,
+   "invariants": false,
+   "tests_out": "",
+   "invariants_out": ""
+  }
+ ]
+}
