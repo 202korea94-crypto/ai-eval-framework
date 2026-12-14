@@ -66,3 +66,15 @@ def test_run_one_stages_stop_at_first_catch(tmp_path):
     assert r["t"] is True and r["t_stage"] == 2
     r = run_one(tmp_path, m, {"t": [passes, passes]})
     assert r["t"] is False
+
+
+def test_text_mutant_keeps_comments_and_lines():
+    # AI 에게 보여 줄 돌연변이는 원본 글자에 적용 — 주석·줄 번호가 그대로여야 공정 (F8)
+    from aieval.review.mutant_review import same_structure, text_mutant
+    src = "def f(x, y):\n    # 3 이상이면 선별\n    return x >= 3 and not y  # 끝\n"
+    import tempfile, pathlib
+    d = pathlib.Path(tempfile.mkdtemp()); (d / "m.py").write_text(src, encoding="utf-8")
+    for m in mutants(d / "m.py", "m.py"):
+        t = text_mutant(src, int(m.id.rsplit(":", 1)[1]))
+        assert t is not None and same_structure(t, m.source), m.op
+        assert "# 3 이상이면 선별" in t and "# 끝" in t and t.count("\n") == src.count("\n")

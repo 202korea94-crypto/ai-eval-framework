@@ -1,0 +1,7 @@
+{
+ "name": "contract",
+ "target_repo": "contract-to-action",
+ "context": "계약서를 읽는 AI에서 끝나지 않고, 검증과 사람의 승인을 거쳐 실제 업무로 연결하는 계약 검토 시스템. 영문 계약서에서 자동갱신 조항을 찾아 갱신 거절 통지기한을 계산하고, 담당자가 승인한 경우에만 통지 업무를 만든다. AI의 답을 그대로 믿지 않고, 확인할 수 있는 것은 모두 코드로 다시 확인한다.",
+ "tolerance": 3,
+ "context_source": "contract-to-action README.md 첫 단락에서 옮김 (버그를 아는 사람이 새로 쓰지 않음)"
+}
