@@ -1,0 +1,444 @@
+{
+ "model": "gpt-5.4-2026-03-05",
+ "prompt_version": "review.v1",
+ "seed": 0,
+ "n": 25,
+ "tol": 3,
+ "sample": 2,
+ "skipped": [],
+ "usage_new": {
+  "input": 256564,
+  "output": 6224
+ },
+ "rows": [
+  {
+   "id": "renewal_rules.py:121:69",
+   "op": "in → not in",
+   "tests": true,
+   "invariants": false,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "renewal_rules.py:190:152",
+   "op": "not 제거",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 188,
+     "severity": "high",
+     "title": "기산 기준 확인 함수가 항상 계약서 기산일을 거부함",
+     "explanation": "`start_reference_matches`에서 `reference`가 비어 있지 않으면 곧바로 `False`를 반환해, 정상적인 `term_start_text`가 있는 모든 경우에 계약서상의 기산일을 사용하지 못합니다. 그 결과 실제로는 계산 가능한 건도 `NEEDS_INPUT`으로 빠지거나 담당자 입력값에 의존해 만료일·통지기한 결과가 달라집니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:192:91",
+   "op": "in → not in",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 192,
+     "severity": "high",
+     "title": "기산 기준 자기지시 표현 판정 조건이 반대로 되어 계약서 기산일 검증이 무력화됨",
+     "explanation": "`any(ref not in reference for ref in SELF_DATE_REFERENCES)`는 거의 항상 참이어서, `term_start_text`가 비어있지 않으면 대부분 `True`를 반환합니다. 그 결과 기산 기준과 다른 날짜를 가져와도 검증을 통과해 잘못된 만료일과 통지기한이 계산될 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:222:53",
+   "op": "+ → -",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 222,
+     "severity": "high",
+     "title": "개월 계산 함수가 더하는 대신 빼도록 구현됨",
+     "explanation": "add_months()가 month_index = start.month - 1 - months 로 계산되어 양수 개월 수를 넣으면 미래가 아니라 과거 날짜를 반환합니다. 이 함수로 계약기간 만료일과 월 단위 통지기한을 계산하므로 결과 날짜가 체계적으로 틀립니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:222:73",
+   "op": "- → +",
+   "tests": true,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "renewal_rules.py:223:119",
+   "op": "12 → 13",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 223,
+     "severity": "high",
+     "title": "개월 계산에서 12개월마다 연도가 하나 적게 계산됩니다",
+     "explanation": "add_months()가 연도를 month_index // 13으로 계산해 12, 24개월처럼 12의 배수 이동 시 다음 해로 넘어가지 않습니다. 그 결과 계약기간으로 만료일을 계산하는 경로에서 만료일과 통지기한이 잘못 산출됩니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:223:120",
+   "op": "12 → 11",
+   "tests": false,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 223,
+     "severity": "high",
+     "title": "개월 계산에서 연도 증가식을 11로 나눠 12개월 경계마다 1년 더해집니다",
+     "explanation": "add_months가 year를 계산할 때 month_index // 11을 사용해 12개월, 24개월 같은 정상 기간도 실제보다 1년 뒤로 계산합니다. 계약기간이 years 또는 months일 때 만료일과 통지기한이 체계적으로 잘못됩니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:223:122",
+   "op": "12 → 11",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 223,
+     "severity": "high",
+     "title": "월 계산에서 12월이 나오지 않는 오프바이원 오류",
+     "explanation": "add_months()가 month_index % 11 + 1로 월을 계산해 12월이 절대 나오지 않고, 11개월·연말 경계 계산이 잘못됩니다. 계약기간 만료일과 월 단위 통지기한이 체계적으로 틀려져 결과 날짜가 잘못 계산됩니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:223:74",
+   "op": "+ → -",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 223,
+     "severity": "high",
+     "title": "월수 계산에서 연도를 잘못 더해 과거 날짜를 만듭니다",
+     "explanation": "add_months에서 연도를 `start.year - month_index // 12`로 계산해 개월을 더할수록 연도가 감소합니다. 계약기간이나 월 단위 통지기한 계산이 과거 날짜로 틀어져 만료일과 통지기한이 잘못 산출됩니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:225:54",
+   "op": "> → >=",
+   "tests": false,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "renewal_rules.py:239:97",
+   "op": "== → !=",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 239,
+     "severity": "high",
+     "title": "월 단위 계약기간을 연 단위처럼 잘못 계산함",
+     "explanation": "`compute_term_end`에서 `term['unit'] != 'years'`일 때 개월 수를 `value * 12`로 계산해, `months` 단위 계약기간도 12배로 늘려 계산합니다. 예를 들어 3 months가 36개월로 처리되어 만료일과 통지기한이 크게 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:242:57",
+   "op": "== → !=",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 242,
+     "severity": "high",
+     "title": "기간 계산 기준 A/B 구현이 설명과 반대로 되어 있습니다",
+     "explanation": "주석과 모듈 설명에서는 A가 '응당일의 전날', B가 '응당일 당일'이어야 하는데, 현재 코드는 A일 때 응당일 그대로를 반환하고 B일 때만 하루를 빼고 있습니다. 계약기간으로 만료일을 계산하는 모든 결과와 그에 따른 통지기한이 반대로 계산됩니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:244:141",
+   "op": "1 → 2",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 244,
+     "severity": "high",
+     "title": "기간 계산 기준 A가 만료일을 하루 더 앞당깁니다",
+     "explanation": "주석과 docstring은 기준 A를 '응당일의 전날'이라고 설명하지만, clamped가 아닌 경우 anniversary에서 2일을 빼고 있습니다. 그 결과 2027-01-01부터 3년이 2029-12-30으로 계산되어 만료일과 통지기한이 모두 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:360:157",
+   "op": "not 제거",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 360,
+     "severity": "high",
+     "title": "bool 값인 자동갱신 여부를 전부 판단 불가로 처리함",
+     "explanation": "주석과 아래 분기 의도상 auto_renewal이 False일 때만 NOT_APPLICABLE 또는 힌트 검사를 해야 하는데, 현재는 True/False 모두 isinstance(auto_renewal, bool)에 걸려 즉시 BLOCKED 됩니다. 정상적인 자동갱신 계약도 전부 차단되어 결과 상태와 후속 계산이 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:383:161",
+   "op": "not 제거",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 383,
+     "severity": "high",
+     "title": "필수 근거 문장 존재 여부 검사가 반대로 되어 항상 누락을 놓침",
+     "explanation": "required=True인데 근거 문장이 있을 때 오히려 '없습니다' 오류를 추가하고, 비어 있을 때는 오류를 내지 않습니다. 그 결과 필수 근거가 빠진 추출도 BLOCKED 되지 않거나, 정상 추출이 잘못 차단되어 판정 결과가 뒤집힙니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:436:164",
+   "op": "not 제거",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 436,
+     "severity": "high",
+     "title": "통지일수 근거 확인 조건이 반대로 되어 정상 값을 BLOCKED 처리함",
+     "explanation": "주석 의도는 통지일수가 자동갱신 근거 문장에서 확인되지 않을 때 오류를 내는 것인데, 실제 코드는 숫자가 보일 때 오류를 추가합니다. 그 결과 근거 문장에 올바른 일수가 있는 정상 케이스가 잘못 차단되고, 반대로 숫자가 없는 케이스가 통과할 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:451:165",
+   "op": "not 제거",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 451,
+     "severity": "high",
+     "title": "명시 만료일 검증 조건이 반대로 되어 정상 근거를 오히려 오류 처리함",
+     "explanation": "주석과 docstring 의도는 만료일이 근거 문장에서 확인되면 통과, 못 찾으면 사람 확인이어야 하는데 현재는 date_mentioned(...)가 True일 때 오류를 추가합니다. 그 결과 계약서에 명시된 올바른 만료일이 있는 건까지 BLOCKED 되어 판정과 집계 결과가 뒤틀립니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:459:166",
+   "op": "not 제거",
+   "tests": true,
+   "invariants": false,
+   "ai": false,
+   "ai_raw": true,
+   "pre_existing": true,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 459,
+     "severity": "high",
+     "title": "계약기간 검증 조건이 뒤집혀 있어 정상 근거를 오류로 처리함",
+     "explanation": "주석 의도와 달리 계약기간이 근거 문장에서 확인되는 경우에 errors 를 추가하고, 확인되지 않는 경우는 통과시킵니다. 그 결과 기간 계산 경로의 정상 건이 BLOCKED 로 잘못 판정되고 반대로 잘못 추출된 기간은 통과할 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:463:144",
+   "op": "and → or",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 463,
+     "severity": "high",
+     "title": "계약서 기산일 근거 확인 조건이 반대로 되어 검증되지 않은 날짜를 통과시킴",
+     "explanation": "`not (start_ev or date_mentioned(...))` 조건 때문에 `start_evidence`가 하나라도 있으면 그 안에 해당 날짜가 실제로 없어도 경고 없이 `term_start_date`를 사용합니다. 잘못 추출된 기산일이 그대로 만료일 계산에 들어가 통지기한이 틀려질 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:466:138",
+   "op": "and → or",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 466,
+     "severity": "high",
+     "title": "계약서에 있는 기산일도 항상 버리는 반대 조건",
+     "explanation": "`elif start_from_contract or not start_reference_matches(...)` 조건 때문에, 바로 앞 검사를 통과한 `start_from_contract`가 있어도 이 분기로 들어가 `start_from_contract = None`으로 지워집니다. 그 결과 계약서에 기산일 날짜가 있어도 계산 경로를 못 타고 `NEEDS_INPUT`으로 빠져 만료일·통지기한 계산 결과가 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:53:16",
+   "op": "2 → 3",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 52,
+     "severity": "high",
+     "title": "NUMBER_WORDS 사전 오타로 'two years' 검증이 실패함",
+     "explanation": "NUMBER_WORDS에서 키 2가 없고 3이 두 번 정의되어 있어 값 2는 영어 단어 'two'로 인식되지 않습니다. 그 결과 계약기간이 2년처럼 단어로만 적힌 근거 문장은 term_mentioned 검증에서 틀리게 실패해 BLOCKED/NEEDS_INPUT 등 잘못된 판정이 날 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:53:18",
+   "op": "3 → 4",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 53,
+     "severity": "high",
+     "title": "NUMBER_WORDS 매핑에서 3이 빠지고 2가 'three'로 잘못 매핑됨",
+     "explanation": "사전에 같은 키 4가 두 번 들어가 3이 누락되고 2가 'three'로 잘못 저장됩니다. 그 결과 'three years' 같은 계약기간 근거를 term_mentioned가 확인하지 못해 실제 맞는 추출도 BLOCKED/NEEDS_INPUT으로 잘못 판정할 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:53:19",
+   "op": "3 → 2",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 53,
+     "severity": "high",
+     "title": "NUMBER_WORDS 사전에서 3이 누락되고 2가 잘못 중복되어 기간 근거 확인이 오판정됨",
+     "explanation": "`NUMBER_WORDS`에서 키 `2`가 두 번 들어가 두 번째 값인 `\"three\"`로 덮어써지고, 정작 `3` 키가 없습니다. 그 결과 `term_mentioned`가 `two years`를 2년 근거로 잘못 통과시키거나 `three years`를 3년 근거로 찾지 못해 검증 결과와 최종 판정이 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:53:23",
+   "op": "5 → 4",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 53,
+     "severity": "high",
+     "title": "NUMBER_WORDS 사전에 5가 누락되어 5년/5개월 같은 기간 근거를 오검증함",
+     "explanation": "사전에서 키 4가 두 번 선언되어 실제로는 5: \"five\" 항목이 사라집니다. 그 결과 근거 문장이 \"five years\"처럼 단어로만 적힌 경우 term_mentioned가 이를 확인하지 못해 정상 추출도 BLOCKED/NEEDS_INPUT으로 잘못 판정할 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "renewal_rules.py:53:25",
+   "op": "6 → 5",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 53,
+     "severity": "medium",
+     "title": "NUMBER_WORDS 매핑에서 6이 누락되고 5가 잘못 덮어써집니다",
+     "explanation": "`NUMBER_WORDS`에서 `5: \"six\"`로 잘못 들어가 `6`이 사전에 없고 `5`는 마지막 값으로 덮여 `\"six\"`이 됩니다. 그 결과 `term_mentioned`가 `six years`를 확인하지 못하거나 `5 years`를 잘못 판정해 계약기간 검증 결과와 최종 상태가 틀릴 수 있습니다."
+    }
+   ]
+  }
+ ]
+}

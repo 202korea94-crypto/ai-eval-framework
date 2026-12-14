@@ -1,0 +1,444 @@
+{
+ "model": "gpt-5.4-2026-03-05",
+ "prompt_version": "review.v1",
+ "seed": 0,
+ "n": 25,
+ "tol": 3,
+ "sample": 1,
+ "skipped": [],
+ "usage_new": {
+  "input": 132997,
+  "output": 7606
+ },
+ "rows": [
+  {
+   "id": "integrity.py:49:23",
+   "op": "> → >=",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 49,
+     "severity": "high",
+     "title": "차변·대변 동시 입력 판정이 거의 모든 차변 줄을 오탐함",
+     "explanation": "`both = ((lines[\"debit\"] > 0) & (lines[\"credit\"] >= 0)).sum()` 는 credit가 0인 정상 차변 줄까지 모두 동시 입력으로 집계합니다. 정상 데이터도 C2 FAIL로 처리되어 완전성 대사 결론이 틀리게 나옵니다."
+    }
+   ]
+  },
+  {
+   "id": "integrity.py:50:24",
+   "op": "== → !=",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 50,
+     "severity": "high",
+     "title": "0원 금액 검사가 반대로 구현됨",
+     "explanation": "주석과 메시지는 '금액 0' 줄을 잡으려는 의도인데, 실제 조건은 차변이 0이 아니고 대변이 0인 줄만 집계합니다. 그 결과 실제 0원 전표줄은 놓치고 정상적인 차변 입력 줄을 오류로 세어 C2 판정과 보고 숫자가 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "integrity.py:54:62",
+   "op": "not 제거",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 54,
+     "severity": "high",
+     "title": "C2 판정이 문제 존재 시 PASS로 뒤집힙니다",
+     "explanation": "_check는 세 번째 인자를 참/거짓으로 해석하는데, 여기서는 problems 리스트 자체를 넘겨 문제가 있을수록 truthy가 되어 PASS로 기록됩니다. 필수값 결측·음수·차대 동시 입력이 있어도 FAIL이 나지 않아 이후 결과와 결론이 틀려집니다."
+    }
+   ]
+  },
+  {
+   "id": "integrity.py:66:11",
+   "op": "0 → 1",
+   "tests": false,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 66,
+     "severity": "high",
+     "title": "시산표에 없는 분개 계정이 C4 비교에서 1로 채워져 불일치 계산이 왜곡됨",
+     "explanation": "C4에서 groupby 결과를 시산표 계정에 reindex하면서 없는 값을 fill_value=1로 채워, 분개가 없는 계정도 차변·대변 1로 간주됩니다. 이 때문에 실제로 일치하는 시산표가 불일치로 판정되어 완전성 결과와 후속 결론이 틀려집니다."
+    }
+   ]
+  },
+  {
+   "id": "integrity.py:75:17",
+   "op": "0 → -1",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 75,
+     "severity": "high",
+     "title": "기초-당기-기말 대사 조건이 잘못되어 정상 계정도 불일치로 판정함",
+     "explanation": "C5의 의도는 `기초 + 차변 − 대변 = 기말` 여부 확인인데, `roll != -1`로 비교해 식이 0인 정상 계정까지 모두 실패 처리합니다. 이로 인해 대사 결과 status가 실제와 다르게 FAIL로 왜곡됩니다."
+    }
+   ]
+  },
+  {
+   "id": "integrity.py:81:26",
+   "op": "== → !=",
+   "tests": true,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": true,
+   "pre_existing": true,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 81,
+     "severity": "high",
+     "title": "시산표 기초 차대 균형 판정이 반대로 구현됨",
+     "explanation": "C6 설명과 주석은 기초·기말 합계가 각각 0이어야 PASS인데, 실제 코드는 `o != 0 and c == 0`일 때 PASS로 처리합니다. 기초 합계가 0인 정상 시산표를 FAIL로, 0이 아닌 비정상 시산표를 PASS로 판정해 최종 결론을 틀리게 만듭니다."
+    }
+   ]
+  },
+  {
+   "id": "integrity.py:81:43",
+   "op": "0 → 1",
+   "tests": true,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": true,
+   "pre_existing": true,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 81,
+     "severity": "high",
+     "title": "기말 합계를 0이 아니라 1과 비교해 균형 검사가 오동작함",
+     "explanation": "C6 설명과 주석은 시산표 기초·기말 합계가 각각 0인지 확인해야 하는데, 코드가 `c == 1`로 비교해 정상적인 기말 균형표도 FAIL 처리합니다. 이 때문에 대사가 틀리게 실패하고 후속 선별이 잘못 중단됩니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:116:91",
+   "op": "1 → 2",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 116,
+     "severity": "high",
+     "title": "R13 하한 계산식이 문서 의도와 반대로 되어 승인한도 이하 전표를 거의 전부 포함함",
+     "explanation": "docstring은 '95% 이상 ~ 한도 이하'라고 했지만 하한을 `limit * (2 - ratio)`로 계산해 ratio가 0.95면 105%가 됩니다. 그 결과 정상적으로는 잡혀야 할 구간이 비거나 설정값에 따라 전혀 다른 금액대가 선별되어 건수와 결론이 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:117:126",
+   "op": ">= → >",
+   "tests": false,
+   "invariants": false,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "jet_rules.py:140:100",
+   "op": "== → !=",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 140,
+     "severity": "high",
+     "title": "R05가 자기승인 대신 정상 승인 전표를 대부분 표시함",
+     "explanation": "주석과 규칙명은 '입력자=승인자 또는 미승인'인데, 구현은 approver_id가 비었거나 preparer_id와 다른 경우를 잡고 있습니다. 그 결과 자기승인 전표는 빠지고 정상적으로 다른 사람이 승인한 전표가 대량 포함되어 선별 건수와 결론이 반대로 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:152:48",
+   "op": "== → !=",
+   "tests": false,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 151,
+     "severity": "high",
+     "title": "R18 수기 전표 기준이 반대로 구현됨",
+     "explanation": "R18 이름과 설명은 수기 전표를 표시해야 하는데, 구현은 source가 '수기'가 아닌 전표를 모두 반환합니다. 이로 인해 R18 건수와 최종 선별 결과가 정반대로 계산됩니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:168:50",
+   "op": "or → and",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 168,
+     "severity": "high",
+     "title": "입·퇴사일 검사가 동시에 참일 때만 적발되어 권한 없는 사용자를 놓침",
+     "explanation": "입사 전 입력과 퇴사 후 입력은 각각 별도로 잡아야 하는데 AND로 묶여 있어 둘 다 동시에 성립하는 불가능한 경우에만 적발됩니다. 그 결과 사용자 목록이 있어도 상당수 비정상 전표가 R16에서 누락되어 건수와 선별 결과가 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:203:109",
+   "op": "== → !=",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 203,
+     "severity": "high",
+     "title": "특수관계자 판정 조건이 반대로 되어 있음",
+     "explanation": "R21이 related_party가 'Y'인 거래처가 아니라 'Y'가 아닌 거래처를 related로 모아 전표를 표시합니다. 그 결과 특수관계자 거래 탐지 건수와 선별 결과가 정반대로 왜곡됩니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:222:17",
+   "op": "1 → 2",
+   "tests": true,
+   "invariants": false,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "jet_rules.py:235:140",
+   "op": "0 → -1",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 235,
+     "severity": "high",
+     "title": "벤포드 첫 자리 계산이 마지막 자리를 사용함",
+     "explanation": "docstring은 첫 자리 숫자 분포를 본다고 했지만 `str[-1]`로 마지막 자리를 추출해 전혀 다른 분포를 검정합니다. 이로 인해 R23의 벤포드 이탈 계정 및 건수 자체가 잘못 계산됩니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:245:133",
+   "op": "- → +",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 245,
+     "severity": "high",
+     "title": "벤포드 Z 통계식이 차이 대신 합을 사용함",
+     "explanation": "docstring은 |관측 비율−기대 비율|를 쓰는 검정이라고 설명하지만 실제 코드는 np.abs(observed + BENFORD)를 사용해 Z값을 크게 왜곡합니다. 그 결과 R23의 계정·숫자 판정과 건수가 체계적으로 틀려집니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:245:161",
+   "op": "1 → 0",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 245,
+     "severity": "high",
+     "title": "벤포드 Z값 분모가 음수가 되어 유의 이탈을 검출하지 못함",
+     "explanation": "Z 계산식의 분모가 `BENFORD * (0 - BENFORD)`로 되어 제곱근 내부가 음수가 되므로 z가 NaN이 됩니다. 그 결과 `z[k] > config.BENFORD_Z`가 항상 거짓이 되어 R23 건수가 0으로 왜곡됩니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:250:166",
+   "op": "1 → 2",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 247,
+     "severity": "high",
+     "title": "벤포드 결과의 첫 자리 숫자를 1만큼 크게 기록함",
+     "explanation": "반복문 인덱스 k는 0~8인데 결과에 digit을 k + 2로 저장해 실제 초과 빈도 숫자보다 1 큰 숫자가 기록됩니다. 그 뒤 r23_benford가 이 잘못된 digit으로 전표를 다시 매칭하므로 R23 선별 대상과 건수가 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:260:25",
+   "op": "0 → -1",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 260,
+     "severity": "high",
+     "title": "벤포드 규칙이 첫 자리가 아니라 마지막 자리로 전표를 매칭함",
+     "explanation": "benford_findings는 금액의 첫 자리 숫자로 이상 계정을 찾는데, r23_benford는 str[-1]로 마지막 자리를 뽑아 findings의 digit와 비교합니다. 그래서 R23 적중 전표가 엉뚱하게 집계되어 탐지 건수와 결론이 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:263:69",
+   "op": "== → !=",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 263,
+     "severity": "high",
+     "title": "R23가 벤포드 이탈 계정이 아닌 다른 계정 전표를 표기함",
+     "explanation": "마스크가 `account_code` 같음을 봐야 하는데 `!=`를 써서, 이탈로 판정된 계정·숫자가 아닌 다른 계정의 같은 첫자리 숫자 전표들을 잡습니다. 그래서 R23 건수와 선별 결과가 체계적으로 잘못됩니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:317:71",
+   "op": "in → not in",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 317,
+     "severity": "high",
+     "title": "걸린 기준을 결과에 기록하지 못하는 반대 조건",
+     "explanation": "hits에 있는 전표번호가 결과 모집단에 포함된 정상 경우에도 `if j not in rules_of` 때문에 `rules_of[j].append(code)`가 실행되지 않습니다. 그 결과 대부분 전표의 rules·score·selected가 비어 실제 선별 결과와 건수가 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:53:29",
+   "op": "& → |",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 53,
+     "severity": "high",
+     "title": "R01 조건이 OR로 되어 당기 전표 대부분을 오검출함",
+     "explanation": "주석과 docstring 의도는 '전기일은 당기이고 결산일 이후 입력'인데, 현재 조건은 posting_date<=결산일 또는 entry_date>결산일이라 당기 전표가 거의 모두 포함됩니다. 이로 인해 기준별 건수와 이후 점수·선별 결과가 크게 왜곡됩니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:75:9",
+   "op": "& → |",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 76,
+     "severity": "high",
+     "title": "R10 후속기간 역분개 조건이 괄호 우선순위 때문에 거의 전체 전표를 포함함",
+     "explanation": "`&`와 `|`의 결합 순서 때문에 `reversals` 조건이 `(매출차변 and 결산일후) or 결산일+60일이내`로 해석되어, 후반 조건만 만족하는 비매출·당기 전표까지 대거 섞입니다. 그 결과 R10 매칭 대상이 의도보다 크게 늘어나 원 전표/취소 전표 선별 건수와 결론이 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:80:180",
+   "op": "not 제거",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 80,
+     "severity": "high",
+     "title": "R10 매칭 실패 시에만 취소 전표를 표시함",
+     "explanation": "주석과 docstring은 같은 거래처·같은 금액의 매출과 취소가 매칭되면 원 전표와 취소 전표를 모두 표시한다고 되어 있는데, 현재 코드는 match.empty일 때만 취소 전표를 추가합니다. 그 결과 실제로 매칭된 기말 매출/역분개 쌍은 전혀 집계되지 않고, 오히려 매칭 실패 건만 잡혀 탐지 결과가 반대로 나옵니다."
+    }
+   ]
+  },
+  {
+   "id": "jet_rules.py:95:158",
+   "op": "0 → 1",
+   "tests": true,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  }
+ ]
+}

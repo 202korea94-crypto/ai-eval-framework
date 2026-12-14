@@ -139,7 +139,8 @@ def near(findings, file, line, tol):
             and abs(int(f.get("line", -99)) - line) <= tol]
 
 
-def run(domain: str, repo: Path, n: int, model: str, seed: int = 0, tol: int = 3, workers: int = 8) -> int:
+def run(domain: str, repo: Path, n: int, model: str, seed: int = 0, tol: int = 3, workers: int = 8, sample: int = 0) -> int:
+    """sample: 같은 입력을 몇 번째로 물었나 (0 = F8 저장본). 응답 저장 열쇠에 들어가 회차마다 새로 묻는다 (F9 흔들림)."""
     spec = load_spec(domain)
     meta = json.loads((spec.out / f"{spec.name}_meta.json").read_text(encoding="utf-8"))
     for t, h in meta["target_sha"].items():
@@ -159,7 +160,7 @@ def run(domain: str, repo: Path, n: int, model: str, seed: int = 0, tol: int = 3
     clean = {}
     usage = {"input": 0, "output": 0}
     for f in sorted({r["file"] for r in chosen}):
-        res = review(client, model, {f: (repo / f).read_text(encoding="utf-8")}, context, CACHE)
+        res = review(client, model, {f: (repo / f).read_text(encoding="utf-8")}, context, CACHE, sample=sample)
         clean[f] = res
         for k in usage:
             usage[k] += 0 if res.get("cached") else res.get("usage", {}).get(k, 0)
@@ -175,7 +176,7 @@ def run(domain: str, repo: Path, n: int, model: str, seed: int = 0, tol: int = 3
             jobs.append((r, text))
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(workers) as ex:                     # API 호출은 기다리는 시간이 대부분 → 동시에 보냄
-        results = list(ex.map(lambda j: review(client, model, {j[0]["file"]: j[1]}, context, CACHE), jobs))
+        results = list(ex.map(lambda j: review(client, model, {j[0]["file"]: j[1]}, context, CACHE, sample=sample), jobs))
     for (r, _), res in zip(jobs, results):
         for kk in usage:
             usage[kk] += 0 if res.get("cached") else res.get("usage", {}).get(kk, 0)
@@ -191,8 +192,8 @@ def run(domain: str, repo: Path, n: int, model: str, seed: int = 0, tol: int = 3
                      "error": res.get("error"), "ai_findings": [{k2: h[k2] for k2 in ("line", "severity", "title", "explanation")} for h in hits]})
         print(f"{r['id']:<28} {r['op']:<10} 테스트={r['tests']!s:<5} 규칙={r['invariants']!s:<5} AI={rows[-1]['ai']}"
               + (" (원래 있던 지적)" if before and not new_hits else "") + (f" 오류 {res['error']}" if res.get("error") else ""), flush=True)
-    out = ROOT / "benchmarks" / domain / "mutant_review.json"
-    out.write_text(json.dumps({"model": model, "prompt_version": PROMPT_VERSION, "seed": seed, "n": n, "tol": tol,
+    out = ROOT / "benchmarks" / domain / ("mutant_review.json" if sample == 0 else f"mutant_review_s{sample}.json")
+    out.write_text(json.dumps({"model": model, "prompt_version": PROMPT_VERSION, "seed": seed, "n": n, "tol": tol, "sample": sample,
                                "skipped": skipped, "usage_new": usage, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n글자 단위 적용이 안 된 돌연변이 {len(skipped)}개 제외: {skipped}")
     print(f"새 호출 토큰: 입력 {usage['input']:,} / 출력 {usage['output']:,}")
@@ -228,6 +229,47 @@ def _table(name, rows, data):
     print(f"  AI 만 잡은 것 {c(lambda r: a(r) and not t(r) and not i(r))} · 아무도 못 잡은 것 {c(lambda r: not (t(r) or i(r) or a(r)))}")
 
 
+def stability(domains=("jet", "contract")) -> None:
+    """F9: 같은 돌연변이를 여러 번 물었을 때 AI 판정이 얼마나 흔들리나. 테스트·규칙은 결정적이라 흔들리지 않는다."""
+    allk = []
+    print("\n[F9] AI 검토자 흔들림 — 같은 돌연변이를 회차마다 다시 물음")
+    for d in domains:
+        files = sorted((ROOT / "benchmarks" / d).glob("mutant_review*.json"))
+        runs = [json.loads(f.read_text(encoding="utf-8")) for f in files]
+        runs = sorted(runs, key=lambda x: x.get("sample", 0))
+        if len(runs) < 2:
+            continue
+        by = [{r["id"]: r for r in x["rows"] if not r.get("error")} for x in runs]
+        failed = [x.get("sample", 0) for x, b in zip(runs, by) if len(b) < len(x["rows"])]
+        if failed:                                   # API 실패가 섞인 회차는 빼고 알린다 (조용한 누락 금지)
+            print(f"\n■ {d}: 회차 {failed} 에 API 실패가 있어 제외 — 다시 돌리면 실패한 것만 채워짐")
+            by = [b for x, b in zip(runs, by) if x.get("sample", 0) not in failed]
+        if len(by) < 2:
+            continue
+        ids = sorted(set.intersection(*(set(b) for b in by)))
+        k = {i: sum(b[i]["ai"] for b in by) for i in ids}
+        R = len(by)
+        allk += [(d, i, k[i], R, by[0][i]) for i in ids]
+        per = [sum(b[i]["ai"] for i in ids) / len(ids) for b in by]
+        maj = sum(k[i] * 2 > R for i in ids) / len(ids)
+        print(f"\n■ {d} ({len(ids)}개 × {R}회)")
+        print("  회차별 재현율: " + " · ".join(f"{p:.0%}" for p in per) + f"  → 폭 {(max(per) - min(per)) * 100:.0f}%p · 다수결 {maj:.0%}")
+        print(f"  {R}번 다 잡음 {sum(v == R for v in k.values())} · 가끔 잡음 {sum(0 < v < R for v in k.values())} · 한 번도 못 잡음 {sum(v == 0 for v in k.values())}")
+        for i in ids:
+            if 0 < k[i] < R:
+                print(f"    가끔: {i} {by[0][i]['op']} ({k[i]}/{R})")
+    if allk:
+        n = len(allk)
+        R = allk[0][3]
+        always = sum(v == R for _, _, v, _, _ in allk)
+        print(f"\n■ 합계 {n}개: 매번 잡음 {always} ({always / n:.0%}) · 가끔 {sum(0 < v < R for _, _, v, _, _ in allk)} · 한 번도 못 잡음 {sum(v == 0 for _, _, v, _, _ in allk)}")
+        t = sum(r["tests"] for *_, r in allk)
+        i = sum(r["invariants"] for *_, r in allk)
+        both = sum(r["tests"] or r["invariants"] for *_, r in allk)
+        print(f"  비교: 기존 테스트 {t} · 도메인 규칙 {i} · 테스트+규칙 {both} (늘 같은 결과)")
+        print(f"  '매번 잡는' AI + 테스트 + 규칙: {sum((v == R) or r['tests'] or r['invariants'] for _, _, v, R, r in allk)} / {n}")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--domain", choices=["jet", "contract"])
@@ -235,12 +277,17 @@ def main(argv=None) -> int:
     ap.add_argument("--n", type=int, default=25)
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--workers", type=int, default=8, help="동시 API 호출 수")
+    ap.add_argument("--sample", type=int, default=0, help="몇 번째 물음인가 (0 = F8, 1·2 = F9 흔들림)")
+    ap.add_argument("--stability", action="store_true", help="회차별 결과 비교 (저장본만)")
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args(argv)
+    if args.stability:
+        stability()
+        return 0
     if args.report or not args.domain:
         report()
         return 0
-    return run(args.domain, args.repo.resolve(), args.n, args.model, workers=args.workers)
+    return run(args.domain, args.repo.resolve(), args.n, args.model, workers=args.workers, sample=args.sample)
 
 
 if __name__ == "__main__":
