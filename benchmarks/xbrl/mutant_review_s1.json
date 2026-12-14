@@ -1,0 +1,1224 @@
+{
+ "model": "gpt-5.4-2026-03-05",
+ "prompt_version": "review.v1",
+ "seed": 0,
+ "n": 72,
+ "tol": 3,
+ "sample": 1,
+ "skipped": [],
+ "usage_new": {
+  "input": 291547,
+  "output": 15374
+ },
+ "rows": [
+  {
+   "id": "app/recommender/chooser.py:106:24",
+   "op": "+ → -",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 106,
+     "severity": "high",
+     "title": "후보 ID를 C0부터 만들어 검증 로직과 한 칸씩 어긋남",
+     "explanation": "_cand()는 후보를 C0, C1, ...로 만들지만 validate()는 C1~C{N}만 유효하다고 보고 C1을 첫 번째 후보가 아니라 두 번째 후보로 매핑한다. 이 때문에 첫 번째 후보는 절대 선택할 수 없고, 나머지 후보도 모두 한 칸씩 밀려 잘못 채점되어 결과 숫자가 틀어진다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:106:25",
+   "op": "5 → 6",
+   "tests": false,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/chooser.py:106:26",
+   "op": "5 → 4",
+   "tests": false,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/chooser.py:106:37",
+   "op": "1 → 2",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 105,
+     "severity": "high",
+     "title": "후보 번호가 C2부터 시작해 검증 시 첫 후보가 밀린다",
+     "explanation": "_cand()가 후보 id를 C2, C3...로 만들지만 validate()는 C1을 0번 후보로 해석한다. 그래서 AI가 표에 보인 번호대로 고르면 첫 후보는 선택 불가하고 나머지는 한 칸씩 잘못 매핑되어 추천·채점 결과가 틀어진다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:106:38",
+   "op": "1 → 0",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 106,
+     "severity": "high",
+     "title": "후보 ID를 C0부터 만들어 검증 로직과 어긋남",
+     "explanation": "후보 생성은 C0, C1, ... 형태인데 validate는 C1부터 Cn까지만 유효한 선택으로 인정한다. 그래서 첫 번째 후보를 고른 정답이 후보 밖으로 처리되고, 이후 후보들도 한 칸씩 밀려 잘못된 qname으로 매핑되어 결과 숫자가 틀어진다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:119:27",
+   "op": "+ → -",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 119,
+     "severity": "high",
+     "title": "첫 행 ID를 R-1로 만들어 모든 첫 행 응답이 무효 처리됨",
+     "explanation": "행 ID를 `R{len(t.row_id) - 1}`로 생성해 첫 행이 `R-1`이 되며, 프롬프트의 의도(C1~ 형식과 같은 정상 ID 체계)와 어긋난 비정상 ID가 AI 출력/검증 단계에서 누락·오류를 유발합니다. 그 결과 각 표의 첫 행은 `validate`에서 답 없음 또는 없는 id로 처리되어 채점 숫자가 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:119:39",
+   "op": "1 → 2",
+   "tests": true,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/chooser.py:119:40",
+   "op": "1 → 0",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 119,
+     "severity": "high",
+     "title": "첫 행 ID가 R0로 생성되어 프롬프트의 허용 형식(C1~C10/R1...)과 어긋남",
+     "explanation": "행 ID를 `R{len(t.row_id) + 0}`로 만들어 첫 행이 R0가 되는데, 시스템 프롬프트와 주석은 `R1` 형태를 전제로 설명합니다. AI가 지시대로 R1부터 응답하면 검증 단계에서 없는 id로 처리되어 첫 행 답이 빠지거나 잘못 집계될 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:127:41",
+   "op": "+ → -",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 127,
+     "severity": "high",
+     "title": "열 조각 ID가 P-1부터 시작해 프롬프트 명세와 어긋남",
+     "explanation": "첫 열 조각의 id를 `P-1`로 만들어 SYSTEM_PROMPT의 `P1` 형태 예시와 다르게 보냅니다. AI가 예시 형식만 따른 `P1`,`P2`를 반환하면 `validate`에서 없는 id로 처리되어 해당 조각들이 오답/미응답으로 집계될 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:127:47",
+   "op": "1 → 2",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 125,
+     "severity": "high",
+     "title": "열 조각 수와 후보 목록 수가 다르면 일부 조각이 silently 빠진다",
+     "explanation": "`zip(c[\"col_label\"].split(\" / \"), c[\"member_top\"])`는 두 길이가 다를 때 짧은 쪽까지만 순회하므로, 열 라벨 조각이나 후보 목록 일부가 통째로 누락될 수 있다. 이 누락은 경고 없이 발생해 평가 대상 칸의 구성원 선택·채점 숫자를 틀리게 만든다."
+    },
+    {
+     "line": 127,
+     "severity": "medium",
+     "title": "parts ID가 P1이 아니라 P2부터 시작해 문서화된 형식과 어긋난다",
+     "explanation": "`P{len(t.part_id) + 2}`로 생성해 첫 조각 ID가 P2가 되는데, 프롬프트와 주석은 `P1`부터의 일관된 형식을 전제한다. 모델이 기대 형식과 다른 ID를 보고 응답을 빠뜨리거나 잘못 참조하면 검증 단계에서 `답 없음`으로 처리되어 결과가 틀릴 수 있다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:127:48",
+   "op": "1 → 0",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 127,
+     "severity": "high",
+     "title": "열 조각 ID가 모두 P0부터 시작해 명세와 어긋난다",
+     "explanation": "`pid = f\"P{len(t.part_id) + 0}\"` 때문에 첫 조각이 P0가 되고, 주석·프롬프트의 `P1` 기반 ID 체계와 달라집니다. 이 불일치로 AI가 기대한 형식과 다른 ID를 받아 응답을 누락하거나 잘못 매칭하면 최종 채점 숫자가 틀릴 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:142:18",
+   "op": "in → not in",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 142,
+     "severity": "high",
+     "title": "유효한 confidence 값을 모두 low로 뒤집음",
+     "explanation": "confidence 추출 조건이 반대로 되어 있어 AI가 high/medium/low 중 무엇을 내도 대부분 low로 저장된다. 이후 다수결과 사람 재검토 판단에 쓰는 확신도 값이 잘못되어 결과 요약과 결론이 틀려진다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:143:10",
+   "op": "not in → in",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 143,
+     "severity": "high",
+     "title": "유효한 id를 모두 '없는 id'로 처리하는 반대 조건",
+     "explanation": "검증에서 `i in cands`일 때 오류로 처리해 정상적인 rows/parts id를 전부 버리고, 이후 모두 `답 없음`으로 덮어씁니다. 그 결과 AI가 맞게 고른 답도 채점에 쓰이지 않아 결과 숫자가 전반적으로 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:146:11",
+   "op": "in → not in",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 146,
+     "severity": "high",
+     "title": "중복 검사 조건이 반대로 되어 첫 응답을 모두 중복으로 버림",
+     "explanation": "`if i not in seen`일 때 중복으로 처리하고 건너뛰어, 각 id의 첫 번째 정상 응답이 전부 무시됩니다. 그 결과 거의 모든 항목이 뒤에서 '답 없음'으로 처리되어 추천·평가 숫자가 크게 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:150:12",
+   "op": "== → !=",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 150,
+     "severity": "high",
+     "title": "유효한 후보 선택을 전부 EXTENSION 으로 뒤집는 분기 반전",
+     "explanation": "choice 가 EXTENSION 이 아닐 때 후보 번호(C1~)를 해석해야 하는데, 현재 코드는 그 경우를 모두 EXTENSION 으로 기록합니다. 반대로 실제 EXTENSION 응답은 후보 번호 검사 분기로 가지 못해 후보 밖 오류가 되어 추천/채점 결과가 체계적으로 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:152:28",
+   "op": "<= → <",
+   "tests": false,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 152,
+     "severity": "high",
+     "title": "후보 1번(C1)을 항상 무효 처리함",
+     "explanation": "후보 id 검증이 `1 < int(ch[1:]) <= len(cands[i])`라서 C1이 절대 통과하지 않습니다. AI가 가장 앞 후보를 고른 모든 칸이 `후보 밖`으로 처리되어 추천·평가 결과 숫자가 체계적으로 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:152:29",
+   "op": "<= → <",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 152,
+     "severity": "high",
+     "title": "마지막 후보(Cn)를 항상 후보 밖으로 처리함",
+     "explanation": "후보 id를 검증할 때 `1 <= int(ch[1:]) < len(cands[i])`로 비교해 마지막 번호와 후보 수가 같은 경우를 제외합니다. 그 결과 C1~C10 중 마지막 후보를 고른 정답이 모두 무효 처리되어 추천·평가 숫자가 실제보다 낮아집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:152:42",
+   "op": "1 → 2",
+   "tests": false,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 152,
+     "severity": "high",
+     "title": "첫 번째 후보 C1을 절대 인정하지 않아 유효한 정답이 오답 처리됨",
+     "explanation": "후보 id 검증이 `2 <= int(ch[1:]) <= len(cands[i])`라서 정상적인 선택인 C1이 항상 후보 밖으로 처리됩니다. AI가 1번 후보를 고른 모든 칸이 `None`으로 바뀌어 평가 숫자가 체계적으로 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:152:54",
+   "op": "1 → 2",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 152,
+     "severity": "high",
+     "title": "후보 번호 검증이 C10을 항상 무효 처리함",
+     "explanation": "후보 형식 검사에서 `ch[2:].isdigit()`를 써서 두 자리 번호인 `C10`은 숫자로 인정되지 않습니다. 문서상 후보는 C1~C10인데 10번 후보가 정답인 경우 모두 후보 밖으로 처리되어 평가 숫자가 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:152:55",
+   "op": "1 → 0",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 152,
+     "severity": "high",
+     "title": "후보 번호 판정식이 항상 실패해 정상 선택이 전부 무효 처리됨",
+     "explanation": "`ch.startswith(\"C\") and ch[0:].isdigit()`에서 `ch[0:]`는 예를 들어 `C3` 그대로라 숫자 판정이 항상 거짓입니다. 그 결과 AI가 올바른 `C1~C10`을 내도 모두 후보 밖으로 처리되어 추천/평가 숫자가 크게 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:153:50",
+   "op": "1 → 2",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 153,
+     "severity": "high",
+     "title": "후보 번호를 실제 후보에 한 칸 앞당겨 매핑함",
+     "explanation": "`C1`~`Cn`을 고른 응답을 qname으로 바꿀 때 `int(ch[1:]) - 2`를 써서 `C1`은 마지막 후보, `C2`는 첫 후보로 잘못 매핑됩니다. AI가 맞는 번호를 골라도 다른 태그로 채점되어 평가 숫자와 결론이 크게 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:158:13",
+   "op": "not in → in",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 157,
+     "severity": "high",
+     "title": "누락된 id를 답 없음으로 표시하지 못함",
+     "explanation": "모든 후보 id를 점검해야 하는데 `if i in seen` 조건으로 이미 본 id만 다시 덮어써서, 실제로 빠진 id는 `Pick(None)`과 문제 목록에 기록되지 않습니다. 그 결과 AI가 rows/parts 일부를 빼먹어도 이후 집계·채점에서 조용히 누락되어 평가 숫자가 달라질 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:183:44",
+   "op": "in → not in",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 183,
+     "severity": "high",
+     "title": "다수결 확신도 계산이 항상 low/medium 쪽으로 무너짐",
+     "explanation": "확신도 판정식이 반대로 되어 있어 유효한 confidence 값(high/medium/low)을 모두 low로 취급합니다. 그 결과 만장일치여도 high가 나오지 않고, 주석에 적힌 채점 의도와 다른 confidence가 기록됩니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:184:14",
+   "op": "< → <=",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 184,
+     "severity": "high",
+     "title": "다수결 합치기에서 항상 과반으로 처리되어 confidence가 왜곡됨",
+     "explanation": "`n <= len(raws)`는 최다 득표 수가 표본 수를 넘을 수 없어서 항상 참이므로, 응답이 전원 일치해도 confidence가 무조건 최소 medium으로 바뀝니다. 주석의 의도와 다른 신뢰도 산정이 되어 사람 재검토 대상 수 등 평가 숫자가 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:186:34",
+   "op": "2 → 1",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 186,
+     "severity": "high",
+     "title": "다수결 실패 조건이 반대로 되어 모든 비일치 답을 low로 강등함",
+     "explanation": "주석은 '과반 없음'일 때만 low로 내려야 하는데, `n * 1 <= len(raws)`는 표본 수가 3이면 1표든 2표든 항상 참이라 만장일치가 아닌 모든 경우를 low로 만듭니다. 이로 인해 2/3 다수인 답도 medium이 아니라 low로 처리되어 후속 채점·집계에서 의도한 신뢰도 기준과 다른 결과가 나옵니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:197:16",
+   "op": "20 → 21",
+   "tests": false,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/chooser.py:197:17",
+   "op": "20 → 19",
+   "tests": false,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/chooser.py:25:1",
+   "op": "3 → 2",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 24,
+     "severity": "high",
+     "title": "주석상 3회 다수결인데 실제로는 2회만 호출됨",
+     "explanation": "PROMPT_VERSION 주석과 vote() 설명은 3번 물어 다수결을 전제로 하지만 N_SAMPLES가 2라서 동점 1:1이 자주 발생하고, 이 경우 vote()는 '가장 먼저 나온' 답을 임의 채택합니다. 같은 입력에서도 실행 순서에 따라 선택 결과와 최종 평가 숫자가 달라질 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:84:22",
+   "op": "1 → 2",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 84,
+     "severity": "high",
+     "title": "현금흐름표 후보 필터가 qname의 잘못된 부분을 검사함",
+     "explanation": "`qname.split(\":\")[-2]`는 보통 접두사(prefix)나 앞 토큰을 보게 되어, docstring 의도와 달리 실제 요소명 끝부분을 검사하지 못합니다. 그 결과 제거해야 할 현금흐름표 요소가 후보에 남거나 정상 요소가 빠져 추천·채점 결과 숫자가 달라질 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:84:23",
+   "op": "1 → 0",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 84,
+     "severity": "high",
+     "title": "현금흐름표 후보 제거가 실제로는 동작하지 않음",
+     "explanation": "`qname.split(\":\")[-0]` 는 접두사를 뗀 마지막 조각이 아니라 원래 문자열 전체를 돌려주므로, 정규식이 의도한 로컬 이름 기준 필터링과 다르게 동작합니다. 접두사가 붙은 QName에서는 현금흐름표 요소가 후보에 남아 AI 선택과 최종 채점 결과를 틀리게 만들 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:84:60",
+   "op": "not 제거",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 81,
+     "severity": "high",
+     "title": "현금흐름표 후보 필터 함수가 의도와 반대로 동작함",
+     "explanation": "docstring과 사용처는 현금흐름표 요소를 후보에서 제외하려는 의도인데, `not_cash_flow`가 정규식 매치 결과를 그대로 반환해 현금흐름표 요소만 남기고 나머지를 제거합니다. 이 때문에 행 후보가 대거 잘못 구성되어 추천·평가 결과 숫자가 직접 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:120:45",
+   "op": "and → or",
+   "tests": false,
+   "invariants": false,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/decisions.py:120:56",
+   "op": "!= → ==",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 120,
+     "severity": "high",
+     "title": "이월끼리 충돌할 때 AI와의 충돌로 오표시됨",
+     "explanation": "같은 라벨에 서로 다른 이월 태그가 들어오면 source를 '이월+AI'로 바꾸고 AI 추천과의 불일치처럼 기록합니다. 실제로는 AI가 없거나 AI와 무관한 충돌인데 사람 검토 수와 원인 집계가 잘못되어 화면/승인 결과 해석이 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:120:57",
+   "op": "!= → ==",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 120,
+     "severity": "high",
+     "title": "이월과 AI가 같은데도 '다름' 경고가 반대로 붙음",
+     "explanation": "조건이 cur.recommended == tag 인 경우에만 실행되어, 실제로는 이월 태그와 AI 추천이 같은 판단에 '다름' 체크를 추가합니다. 화면의 human review 대상 판정과 승인 후 집계에 직접 영향을 줘 결과 숫자와 결론을 왜곡합니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:129:21",
+   "op": "1 → 2",
+   "tests": false,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 127,
+     "severity": "high",
+     "title": "검색 칸만 있는 표에서 행/열 판단이 없어 재검사 단계가 실패함",
+     "explanation": "rows[c[\"row_label\"]]와 parts[p]를 무조건 참조하지만, AI 테이블 생성이 안 되었거나 해당 판단이 만들어지지 않은 경우 KeyError가 납니다. 그러면 해당 표의 검사·집계가 통째로 누락되어 최종 숫자가 잘못됩니다."
+    },
+    {
+     "line": 129,
+     "severity": "medium",
+     "title": "행 판단이 담당하는 칸 수를 실제 칸 수가 아니라 2씩 가산함",
+     "explanation": "행 판단의 cells를 각 칸마다 2씩 늘려 실제 칸 수보다 두 배로 기록합니다. 승인 기록이나 사람 검토량 집계에 이 값을 쓰면 표별 영향도와 요약 숫자가 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:129:22",
+   "op": "1 → 0",
+   "tests": false,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": true,
+   "pre_existing": true,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 127,
+     "severity": "high",
+     "title": "행 판단의 cells 개수가 항상 0으로 저장됨",
+     "explanation": "각 칸을 순회하면서 행 판단에 대해 r.cells += 0만 수행해 행이 실제로 결정하는 칸 수가 누적되지 않습니다. 승인 기록과 화면 집계에서 판단 영향 범위를 잘못 표시해 결과 요약 숫자를 틀리게 만듭니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:131:33",
+   "op": "1 → 2",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 131,
+     "severity": "medium",
+     "title": "열 판단의 cells 집계가 칸 수보다 2배로 계산됨",
+     "explanation": "열 판단 하나가 포함된 각 칸마다 p.cells를 2씩 증가시켜 실제 정하는 칸 수와 다른 숫자를 저장합니다. 승인 기록과 화면 집계에 쓰이는 판단별 칸 수가 과대계상되어 사람 검토량 관련 결과가 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:131:34",
+   "op": "1 → 0",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 131,
+     "severity": "medium",
+     "title": "열 판단이 담당하는 칸 수를 0으로 기록한다",
+     "explanation": "parts의 cells를 증가시키지 않아 모든 열 판단의 cells가 0으로 저장된다. 승인 기록이나 후속 집계가 판단당 영향 칸 수를 사용하면 열 관련 숫자와 우선순위가 잘못된다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:139:24",
+   "op": "1 → 2",
+   "tests": false,
+   "invariants": false,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/decisions.py:139:25",
+   "op": "1 → 0",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 139,
+     "severity": "high",
+     "title": "중복 태그에 걸린 행 판단의 칸 수를 0으로 누적해 항상 0칸으로 표시함",
+     "explanation": "duplicate_tags에 걸린 칸의 행별 집계에서 += 0을 사용해, 실제로 여러 칸이 중복되어도 행 check 메시지는 항상 '중복 태그 0칸'이 됩니다. 화면과 승인 후 판단에서 행 단위 경고 수치가 틀려 사람 검토 결과와 이후 통계가 왜곡됩니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:141:36",
+   "op": "1 → 2",
+   "tests": false,
+   "invariants": false,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/decisions.py:141:37",
+   "op": "1 → 0",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 141,
+     "severity": "high",
+     "title": "중복 태그에 걸린 열 판단을 항상 0건으로 기록함",
+     "explanation": "중복 태그 칸을 집계할 때 열 조각별 카운트를 `+= 0`으로 더해 어떤 열도 중복 검사에 걸리지 않은 것처럼 표시됩니다. 화면의 `checks`와 사람 검토 대상 판단이 실제보다 적어져 승인 결과와 후속 집계 숫자가 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:147:26",
+   "op": "and → or",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 147,
+     "severity": "high",
+     "title": "other_asset_check 플래그가 반대로 동작해 모든 행을 오검출함",
+     "explanation": "주석상 표 종류별로 다른 자산 요소 검사를 켜고 끄려는 의도인데, `spec.other_asset_check or other_asset(...)`는 플래그가 참이면 실제 추천 태그와 무관하게 모든 행에 검사를 추가합니다. 그 결과 `needs_human`가 과도하게 참이 되어 승인/검토 건수와 최종 결론이 왜곡됩니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:152:46",
+   "op": "0 → 1",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 152,
+     "severity": "high",
+     "title": "TableView.rcept_no에 접수번호 대신 scope가 저장됨",
+     "explanation": "TableView를 만들 때 첫 번째 필드 rcept_no 자리에 key[0]이 아니라 key[1]을 넣어 접수번호가 잘못 기록됩니다. 이 값은 save()의 파일명과 저장 JSON의 rcept_no에 그대로 쓰여 서로 다른 공시가 같은 이름으로 덮이거나 평가·집계가 다른 공시로 합쳐질 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:152:47",
+   "op": "0 → -1",
+   "tests": false,
+   "invariants": false,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/decisions.py:152:49",
+   "op": "1 → 0",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 152,
+     "severity": "high",
+     "title": "TableView.scope에 실제 scope 대신 rcept_no를 저장함",
+     "explanation": "TableView를 만들 때 두 번째 인자로 key[1](scope) 대신 key[0](rcept_no)을 넣어 모든 뷰의 scope 값이 잘못됩니다. 이후 정렬, 저장 파일명, 결과 집계가 scope 기준으로 이뤄지면 서로 다른 표를 같은 것으로 다뤄 평가 숫자와 결론이 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:160:12",
+   "op": "== → !=",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 160,
+     "severity": "medium",
+     "title": "EXTENSION 표시 문자열이 반대로 구현되어 충돌 메시지의 태그명이 잘못 나옴",
+     "explanation": "q가 EXTENSION일 때 '확장 필요'를 반환해야 하는데 반대 조건으로 구현되어 실제 qname 조각이나 '확장 필요'가 뒤바뀝니다. 숫자 계산 자체는 아니지만 전년 태그 충돌/검토 사유가 잘못 표시되어 사람이 잘못된 결정을 내릴 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:160:38",
+   "op": "1 → 2",
+   "tests": false,
+   "invariants": false,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/decisions.py:160:39",
+   "op": "1 → 0",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 160,
+     "severity": "medium",
+     "title": "short()가 QName의 마지막 조각이 아니라 전체 문자열을 그대로 반환함",
+     "explanation": "q.split(\":\")[-0]는 의도한 마지막 토큰이 아니라 원본 전체를 반환하므로 경고문에 표시되는 전년 태그가 잘못됩니다. 수치 계산 자체는 아니지만 승인·검토 판단을 오도해 최종 사람이 선택한 결과를 틀리게 만들 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:38:1",
+   "op": "0 → 1",
+   "tests": false,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/decisions.py:38:2",
+   "op": "0 → -1",
+   "tests": false,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/decisions.py:45:14",
+   "op": "in → not in",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 45,
+     "severity": "high",
+     "title": "사람 검토 필요 여부가 거의 모든 유효 추천을 True로 판단함",
+     "explanation": "`recommended not in (None, EXTENSION)` 조건 때문에 정상적인 AI/이월 추천이 있으면 확신도와 검사 결과와 무관하게 항상 `needs_human=True`가 됩니다. 문서상 '사람이 볼 것' 선별 의도와 반대로 동작해 검토 대상 수와 승인 흐름 관련 집계가 크게 왜곡됩니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:45:15",
+   "op": "in → not in",
+   "tests": true,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/decisions.py:45:7",
+   "op": "or → and",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 45,
+     "severity": "high",
+     "title": "needs_human 조건이 사실상 대부분의 문제 판단을 숨김",
+     "explanation": "사람이 볼 것인지 판단하는 조건이 recommended가 None/EXTENSION 이고 checks도 있으며 source도 이월이 아니고 trust_high도 거짓인 경우만 참이어서, AI 추천이 잘못됐더라도 일반 태그를 냈거나 trust_high가 기본값 True이면 검토 대상에서 빠집니다. 주석의 '코드 검사 결과를 붙이고 사람이 볼 것인지 정한다'는 의도와 달리 실제 오류 판단이 대량 누락돼 승인/평가 결론을 틀리게 만들 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:46:16",
+   "op": "and → or",
+   "tests": true,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/decisions.py:46:31",
+   "op": "!= → ==",
+   "tests": true,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": false,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": []
+  },
+  {
+   "id": "app/recommender/decisions.py:46:59",
+   "op": "not 제거",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 45,
+     "severity": "high",
+     "title": "high 확신 AI 판단을 모두 사람 검토 대상으로 표시함",
+     "explanation": "주석과 필드명상 trust_high=True는 high 확신을 믿는 표라는 뜻인데, 현재는 source가 이월이 아니고 trust_high가 True이면 confidence와 무관하게 항상 needs_human=True가 됩니다. 그 결과 승인/수정 집계와 사람이 볼 판단 수가 의도와 반대로 계산되어 평가 숫자와 결론이 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/decisions.py:87:18",
+   "op": "== → !=",
+   "tests": false,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 86,
+     "severity": "high",
+     "title": "평가 대상 그룹을 제외한 전체 데이터로 후보 사전을 읽어 판단 목록을 생성함",
+     "explanation": "build()는 현재 평가할 group만 제외한 cells로 AI 표를 만들지만, 후보 사전 info는 candidates.json 전체를 그대로 읽어 사용합니다. candidates.json이 개발용 회사로만 만들어졌다는 보장이 이 함수 안에 없어 평가 회사 정보가 섞인 사전으로 추천·검사가 이뤄지면 최종 평가 숫자가 부풀려질 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:20:1",
+   "op": "or → and",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 20,
+     "severity": "high",
+     "title": "EXTENSION/미완성 태그를 검사 대상에서 제외하지 못하는 조건식",
+     "explanation": "주석과 docstring은 concept가 EXTENSION이거나 차원에 None/EXTENSION이 있으면 검사 대상이 아니라고 설명하지만, `not concept and concept == EXTENSION`는 동시에 성립할 수 없어 항상 제외되지 않습니다. 그 결과 아직 확정되지 않은 태그가 중복 검사에 포함되어 중복 오탐으로 평가 수치가 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:20:13",
+   "op": "in → not in",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 20,
+     "severity": "high",
+     "title": "차원값이 있는 태그를 중복 검사에서 통째로 제외함",
+     "explanation": "주석은 '(요소, 차원, 기간)'이 같은 중복 태그를 잡는다고 했지만, 실제로는 dims 안에 EXTENSION이 아닌 값이 하나라도 있으면 tag_of가 None을 반환해 검사 대상에서 빠집니다. 그 결과 실제 중복 태그가 있어도 누락되어 검사 결과 수치가 과소 집계됩니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:20:17",
+   "op": "not 제거",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 20,
+     "severity": "high",
+     "title": "유효한 태그를 모두 검사 대상에서 제외하는 반대 조건",
+     "explanation": "`concept`가 있는 정상 태그일 때도 `if concept ...: return None`가 참이 되어 `tag_of`가 항상 `None`을 반환합니다. 그 결과 중복 태그 검사가 사실상 전부 건너뛰어져 평가 숫자와 결론이 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:20:5",
+   "op": "== → !=",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 20,
+     "severity": "high",
+     "title": "정상 태그를 모두 검사 대상에서 제외하는 반대 조건",
+     "explanation": "`concept != EXTENSION`일 때 `None`을 반환하므로, EXTENSION이 아닌 모든 실제 태그가 무시됩니다. 그 결과 중복 태그 검사가 사실상 동작하지 않아 평가 수치와 결론이 틀려집니다."
+    },
+    {
+     "line": 20,
+     "severity": "medium",
+     "title": "EXTENSION 태그를 오히려 유효 태그로 취급함",
+     "explanation": "주석은 EXTENSION을 검사 대상에서 제외한다고 했지만 현재 조건은 `concept == EXTENSION`인 경우만 통과시킬 수 있습니다. 차원이 모두 채워진 EXTENSION이 중복 검사에 포함되어 의도와 다른 오탐 집계를 만들 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:32:10",
+   "op": "> → >=",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 32,
+     "severity": "high",
+     "title": "중복이 아닌 모든 태그가 중복으로 판정됩니다",
+     "explanation": "중복 태그 규칙은 같은 태그가 2개 이상일 때만 잡아야 하는데, 현재는 len(idx) >= 1 조건으로 태그가 한 번만 나온 칸도 모두 반환합니다. 그 결과 duplicate_tags의 검사 수치와 결론이 전반적으로 과대 집계됩니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:32:14",
+   "op": "1 → 2",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 32,
+     "severity": "high",
+     "title": "중복 태그 판정이 3건 이상일 때만 작동함",
+     "explanation": "주석과 설명은 같은 태그를 받은 두 칸 이상을 중복으로 봐야 하는데, 구현은 `len(idx) > 2`라서 정확히 2칸이 겹친 경우를 모두 놓칩니다. 그 결과 중복 태그 오류 수와 관련 평가 숫자가 체계적으로 작아집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:32:15",
+   "op": "1 → 0",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 32,
+     "severity": "high",
+     "title": "중복이 아닌 단일 태그도 모두 중복으로 표시됨",
+     "explanation": "중복 검사는 같은 태그가 2개 이상 나온 경우만 잡아야 하는데, 현재 조건이 `len(idx) > 0`이라 태그가 한 번만 나온 칸도 전부 반환합니다. 이 함수 결과를 그대로 쓰면 중복 태그 수와 관련 결론이 크게 과대계상됩니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:36:18",
+   "op": "not 제거",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 36,
+     "severity": "high",
+     "title": "다른 자산 태그 검사가 모든 입력에서 비활성화됨",
+     "explanation": "`if concept or concept == EXTENSION:` 조건은 concept가 있는 정상 태그 대부분에서 즉시 False를 반환해, 실제로는 다른 자산 태그를 전혀 잡지 못합니다. 주석/모듈 설명의 R2 규칙이 작동하지 않아 검사 결과와 관련 집계 숫자가 틀려집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:36:7",
+   "op": "== → !=",
+   "tests": true,
+   "invariants": true,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 36,
+     "severity": "high",
+     "title": "다른 자산 태그 검사 함수가 항상 False를 반환함",
+     "explanation": "`concept != EXTENSION`이면 바로 False를 반환해 일반 태그는 전부 검사하지 않고, `concept == EXTENSION`인 경우에도 이름에 `EXTENSION`만 있어 실제 자산명 판별이 불가능합니다. 그 결과 R2 규칙이 사실상 동작하지 않아 다른 자산 오답을 놓치며 검사 결과 수치가 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:38:11",
+   "op": "1 → 2",
+   "tests": true,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": true,
+   "pre_existing": true,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 38,
+     "severity": "high",
+     "title": "요소명 파싱 인덱스가 잘못되어 다른 자산 태그 검사가 오작동함",
+     "explanation": "`concept.split(\":\")[-2]`는 일반적인 `prefix:ElementName` 형식에서 접두사만 가져오므로 실제 요소명 대신 네임스페이스 접두사로 판정합니다. 그 결과 `OTHER_ASSETS` 포함 여부가 거의 항상 틀려져 R2 검사가 누락되거나 잘못된 숫자를 냅니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:38:12",
+   "op": "1 → 0",
+   "tests": true,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": true,
+   "pre_existing": true,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 38,
+     "severity": "high",
+     "title": "요소명 분리 로직이 잘못되어 다른 자산 태그 검사가 사실상 동작하지 않음",
+     "explanation": "`concept.split(\":\")[-0]`는 빈 문자열이 아니라 원래 문자열 전체를 반환하므로 접두어 제거 의도가 구현되지 않았고, `OTHER_ASSETS`가 로컬명 기준이면 매칭이 실패해 잘못된 태그를 놓칩니다. 그 결과 R2 검사 건수와 적중률이 실제보다 낮아져 평가 숫자가 틀어질 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:39:16",
+   "op": "in → not in",
+   "tests": false,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": true,
+   "pre_existing": true,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 39,
+     "severity": "high",
+     "title": "다른 자산 판정 조건이 반대로 구현되어 거의 모든 태그를 오검출함",
+     "explanation": "주석 의도는 OTHER_ASSETS 중 하나가 포함된 요소만 '다른 자산'으로 잡아야 하는데, 현재는 any(w not in name ...)를 써서 대부분의 정상 유형자산 태그도 True가 됩니다. 이 때문에 검사 결과와 집계 숫자가 크게 왜곡됩니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:39:3",
+   "op": "and → or",
+   "tests": false,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": true,
+   "pre_existing": true,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 39,
+     "severity": "high",
+     "title": "다른 자산 판정 조건이 반대로 되어 대부분의 태그를 오탐지함",
+     "explanation": "docstring 의도는 유형자산 표에서 '다른 자산' 요소만 잡는 것인데, 현재는 이름에 PropertyPlantAndEquipment가 없기만 해도 모두 True가 됩니다. 그 결과 정상적인 비유형자산 외 태그들까지 광범위하게 잘못 경고되어 검사 결과 수치가 크게 왜곡됩니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/review.py:39:8",
+   "op": "not in → in",
+   "tests": true,
+   "invariants": true,
+   "ai": false,
+   "ai_raw": true,
+   "pre_existing": true,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 39,
+     "severity": "high",
+     "title": "다른 자산 태그 판정식이 사실상 항상 거짓입니다",
+     "explanation": "주석 설명대로라면 무형자산·투자부동산 등 '다른 자산' 요소를 잡아야 하는데, 현재 코드는 이름에 'PropertyPlantAndEquipment'와 다른 자산명이 동시에 들어가야만 True가 됩니다. 일반적인 다른 자산 태그는 이 조건을 만족하지 않아 검사가 거의 작동하지 않고, 잘못된 추천을 놓쳐 평가 결과가 틀어집니다."
+    }
+   ]
+  }
+ ]
+}
