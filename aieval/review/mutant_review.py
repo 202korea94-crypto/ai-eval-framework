@@ -46,8 +46,9 @@ def _offset(lines: list[str], line: int, col: int) -> int:
     return head + len(lines[line - 1].encode("utf-8")[:col].decode("utf-8", "replace"))
 
 
-def text_mutant(src: str, k: int) -> str | None:
-    """원본 src 의 k 번째 돌연변이 자리를 글자 단위로 바꾼다 (주석·줄 번호 보존). 못 바꾸면 None."""
+def text_mutant(src: str, k: int, target: str | None = None) -> str | None:
+    """원본 src 의 k 번째 돌연변이 자리를 글자 단위로 바꾼다 (주석·줄 번호 보존). 못 바꾸면 None.
+    target: 기계가 만든 돌연변이 소스. 주면 여러 후보 자리 중 구조가 같은 쪽을 고른다."""
     tree = ast.parse(src)
     node, desc, _ = list(_sites(tree))[k]
     lines = src.splitlines(keepends=True)
@@ -70,12 +71,12 @@ def text_mutant(src: str, k: int) -> str | None:
     if isinstance(node, ast.Compare):
         old, new = desc.split(" → ")
         # 몇 번째 비교 연산자인지: desc 만으로는 모름 → 각 자리에서 시도해 AST 가 맞는 것을 고른다
+        # (예전엔 첫 성공 자리를 바로 돌려줘서 '1 <= x <= n' 의 뒤쪽 <= 돌연변이가 앞쪽으로 바뀌었음 — F11 에서 1건 제외된 원인)
         parts = [node.left] + node.comparators
-        for j in range(len(node.ops)):
-            out = swap_in_gap(pos(parts[j], True), pos(parts[j + 1]), old, new)
-            if out:
-                return out
-        return None
+        outs = [o for j in range(len(node.ops)) if (o := swap_in_gap(pos(parts[j], True), pos(parts[j + 1]), old, new))]
+        if target is not None:
+            outs = [o for o in outs if same_structure(o, target)]
+        return outs[0] if outs else None
     if isinstance(node, ast.BoolOp):
         import re
         old, new = desc.split(" → ")
@@ -174,8 +175,9 @@ def run(domain: str, repo: Path, n: int, model: str, seed: int = 0, tol: int = 3
     machine_by_file = {f: {m.id: m for m in mutants(repo / f, f)} for f in {r["file"] for r in chosen}}
     for r in chosen:
         src = (repo / r["file"]).read_text(encoding="utf-8")
-        text = text_mutant(src, int(r["id"].rsplit(":", 1)[1]))
-        if text is None or not same_structure(text, machine_by_file[r["file"]][r["id"]].source):
+        machine = machine_by_file[r["file"]][r["id"]].source
+        text = text_mutant(src, int(r["id"].rsplit(":", 1)[1]), machine)
+        if text is None or not same_structure(text, machine):
             skipped.append(r["id"])
         else:
             jobs.append((r, text))

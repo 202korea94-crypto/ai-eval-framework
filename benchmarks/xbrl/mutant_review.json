@@ -5,12 +5,10 @@
  "n": 72,
  "tol": 3,
  "sample": 0,
- "skipped": [
-  "app/recommender/chooser.py:152:29"
- ],
+ "skipped": [],
  "usage_new": {
-  "input": 286550,
-  "output": 17245
+  "input": 4997,
+  "output": 122
  },
  "rows": [
   {
@@ -296,6 +294,24 @@
      "severity": "high",
      "title": "첫 번째 후보 C1을 항상 무효 처리함",
      "explanation": "후보 선택 검증 조건이 `1 < int(ch[1:]) <= len(cands[i])`라서 `C1`이 절대 유효한 선택으로 인정되지 않습니다. AI가 1번 후보를 맞게 골라도 `후보 밖`으로 처리되어 채점 결과와 집계 숫자가 체계적으로 틀어집니다."
+    }
+   ]
+  },
+  {
+   "id": "app/recommender/chooser.py:152:29",
+   "op": "<= → <",
+   "tests": true,
+   "invariants": false,
+   "ai": true,
+   "ai_raw": true,
+   "pre_existing": false,
+   "error": null,
+   "ai_findings": [
+    {
+     "line": 152,
+     "severity": "high",
+     "title": "마지막 후보 Cn을 항상 후보 밖으로 처리함",
+     "explanation": "후보 id 검증이 `1 <= int(ch[1:]) < len(cands[i])`라서 후보가 n개일 때 `Cn`이 허용되지 않습니다. AI가 마지막 후보를 골라도 `None`으로 처리되어 추천·평가 결과가 체계적으로 틀어집니다."
     }
    ]
   },
