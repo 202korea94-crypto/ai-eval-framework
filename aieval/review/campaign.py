@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from aieval.review.mutate import done_ids, file_hash, mutants, run_one, sample
+from aieval.review.mutate import done_ids, file_hash, mutants, run_one, sample, utf8_env
 
 
 @dataclass
@@ -81,11 +81,16 @@ def run(spec: Spec, repo: Path, n: int, workers: int) -> None:
             shutil.copytree(repo, w, ignore=shutil.ignore_patterns(*spec.ignore))
         for f, data in pristine.items():                     # 이전 실행이 남긴 돌연변이 제거
             (w / f).write_bytes(data)
-    clean = json.loads(subprocess.run(_inv_cmd(spec, works[0]), capture_output=True).stdout)
+    out = subprocess.run(_inv_cmd(spec, works[0]), capture_output=True, env=utf8_env())
+    try:
+        clean = json.loads(out.stdout)
+    except json.JSONDecodeError:
+        raise SystemExit("깨끗한 코드에서 도메인 규칙 검사의 출력을 읽지 못했습니다:\n"
+                         + out.stdout.decode("utf-8", "replace")[-600:] + out.stderr.decode("utf-8", "replace")[-600:])
     if not all(r["ok"] for r in clean["results"]):
         raise SystemExit("깨끗한 코드에서 도메인 규칙 위반 — 작업 폴더가 오염됐거나 규칙이 바뀜")
     for stage in spec.tests(works[0], None):
-        r = subprocess.run(stage, cwd=works[0], capture_output=True)
+        r = subprocess.run(stage, cwd=works[0], capture_output=True, env=utf8_env())
         if r.returncode != 0:                                # 깨끗한 코드에서 실패하면 모든 돌연변이를 '잡음'으로 잘못 센다
             raise SystemExit("깨끗한 코드에서 기존 테스트가 실패합니다 — 평가 대상 프로젝트의 requirements 를 설치하세요\n"
                              + r.stdout.decode("utf-8", "replace")[-800:])
@@ -170,6 +175,10 @@ def report(spec: Spec, area: Callable[[dict, Path], str] | None = None, repo: Pa
 
 
 def compare(spec: Spec, a: str, b: str) -> int:
+    for x in (a, b):
+        if not (spec.out / f"{x}.jsonl").exists():
+            print(f"결과 파일이 없습니다: output/mutation/{x}.jsonl — 먼저 --name {x} 로 측정하세요")
+            return 1
     ra, rb = ({r["id"]: r for r in load(spec, x)} for x in (a, b))
     common = sorted(set(ra) & set(rb))
     diff = [(i, k, ra[i][k], rb[i][k]) for i in common for k in ("tests", "invariants") if ra[i][k] != rb[i][k]]

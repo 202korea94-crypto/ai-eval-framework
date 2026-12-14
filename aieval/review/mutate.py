@@ -99,6 +99,13 @@ import subprocess  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 
+def utf8_env() -> dict:
+    """하위 프로그램 실행 환경.
+    - PYTHONDONTWRITEBYTECODE: 같은 초에 덮어쓴 파일의 옛 바이트코드를 쓰는 문제 방지 (F6)
+    - PYTHONIOENCODING·PYTHONUTF8: Windows 에서 출력이 파이프로 넘어갈 때 cp949 로 바뀌어 한글 JSON 이 깨지는 문제 방지 (F10, 집 PC 에서 겪음)"""
+    return {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
+
+
 def run_one(work: Path, m: Mutant, checks: dict[str, list[str]], timeout: int = 180,
             pristine: dict[str, bytes] | None = None) -> dict:
     """작업 폴더의 파일 하나를 돌연변이로 바꾸고 검사들을 돌린 뒤 되돌린다.
@@ -110,7 +117,7 @@ def run_one(work: Path, m: Mutant, checks: dict[str, list[str]], timeout: int = 
         if (work / rel).read_bytes() != data:
             (work / rel).write_bytes(data)
     original = pristine[m.file] if pristine and m.file in pristine else target.read_bytes()
-    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}    # 같은 초에 덮어쓴 파일의 옛 바이트코드를 쓰는 문제 방지
+    env = utf8_env()
     out = {"id": m.id, "file": m.file, "line": m.line, "op": m.op}
     try:
         shutil.rmtree(work / "__pycache__", ignore_errors=True)

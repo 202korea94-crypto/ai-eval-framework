@@ -17,7 +17,7 @@
 |---|---|
 | 세 검증 방법은 서로 다른 버그를 잡고, **함께 쓰면 98%** | 같은 돌연변이 50개: 기존 테스트 84% · 도메인 규칙 54% · AI 검토자 90% (F8). AI 는 3번 물으면 매번 잡는 것 82% (F9) |
 | **측정 기준이 순위를 바꾼다** | AI 검토자: 기계 돌연변이 90% vs 사람이 고른 실제 버그 57% — 돌연변이는 주석·이름과 어긋나는 버그라 AI에 유리 (F3·F8) |
-| 도메인 규칙의 가치는 **테스트가 얇을수록 크다** | 규칙을 쓴 범위에서 JET 규칙 100% vs 테스트 88%, 계약서 규칙 47% vs 테스트 84% (F6·F7) |
+| 도메인 규칙의 가치는 **테스트가 얇을수록 크다** | 규칙을 쓴 범위에서 JET 규칙 100% vs 테스트 88%, 계약서 규칙 47% vs 테스트 84%, 테스트가 가장 얇은 XBRL 추천기에서만 규칙 65% > 테스트 56% (F6·F7·F10) |
 | **평가 데이터를 보고 고치면 효과가 부풀려진다** | 같은 규칙 변경이 규칙을 만든 평가셋 +20%p '좋아짐', 새 데이터 +13%p '판단 보류' (F5) |
 
 **다른 데이터로 다시 재서 결론을 바로잡은 기록**
@@ -70,6 +70,7 @@ experiments/LOG.md            F1~F8 실험 기록 (틀린 가설 포함)
 | **검토 모듈 ③ 도메인 규칙 검사** (재수행·구조·대조군, AI 없음) | `aieval/review/invariants.py`, `benchmarks/jet/invariants.py` | 완료 — F6 |
 | **돌연변이 만들기·실행** (처음 보는 버그를 기계적으로 생성) | `aieval/review/mutate.py`, `aieval/review/campaign.py` | 완료 — F6·F7 |
 | 계약서 도메인 규칙 13개 + 돌연변이 측정 | `benchmarks/contract/invariants.py`, `mutation.py` | 완료 — F7 |
+| XBRL 태깅 추천기 도메인 규칙 11개 + 돌연변이 140개 | `benchmarks/xbrl/rec_invariants.py`, `rec_mutation.py` | 완료 — F10 |
 | **AI 검토자를 같은 돌연변이로 측정** (주석 보존, 원래 있던 지적 제외) | `aieval/review/mutant_review.py` | 완료 — F8 |
 | **성능 ① 짝지은 비교 + 묶음 부트스트랩 신뢰구간** | `aieval/perf/compare.py` | 완료 — F4 |
 | **성능 ② 평가 기록장 (평가용 한 번만, 재측정은 이유 기록)** | `aieval/perf/ledger.py` | 완료 — F4 |
@@ -108,6 +109,7 @@ experiments/LOG.md            F1~F8 실험 기록 (틀린 가설 포함)
 
 - 기존 테스트가 놓치고 규칙만 잡은 버그 6개: **금요일을 주말로 봄**, 수기 전표 판별 뒤집힘, 선별 점수 경계(≥3 → >3), 퇴사일 당일 처리, 시산표 기초+증감=기말 검사 무력화, 회사명 가리기 실패
 - 이미 알려진 JET 버그: '결산일 전표 빠짐(S1)'은 기존 테스트가 못 잡고 규칙(C-대사)이 잡음. 가린 이름 복원(J2)은 규칙 범위 밖이라 못 잡음
+- **XBRL 추천기(F10)**: 결과가 바뀐 돌연변이 72개 중 기존 테스트 40 (56%) · 도메인 규칙 47 (65%) · 둘 중 하나 52 (72%) — 테스트가 가장 얇은 곳에서 규칙이 처음으로 테스트를 앞섬. 규칙만 잡은 12개 중 6개는 간접
 - **계약서(F7)에서는 결과가 달랐다**: 결과가 바뀐 돌연변이 51개 중 기존 테스트 43 (84%) · 도메인 규칙 24 (47%) · 둘 중 하나 45 (88%), 규칙만 잡은 것 2개(+ 실제 데이터에서 프로그램이 죽는 것 1개).
   계약서 테스트(139개)는 규칙 버전마다 경계 사례를 써 둬서 강하고, 계약서 규칙은 '애매하면 막는다'(Fail-Safe) 구조라 더 깐깐해지는 버그는 안전 규칙 위반이 아니다 — 그런 버그는 성능 평가(F5 의 '승인+입력' 비율)가 잡을 영역
 - 한계: 재수행 규칙은 사실상 기준의 독립 재구현이라 그 범위에서 강한 것은 당연하고, 기준 수만큼 비용이 든다. 데이터에서 드러나지 않는 버그(경계값 등)는 데이터 기반 검사로는 원리상 못 잡는다 — 테스트와 **함께** 쓰는 도구
@@ -147,6 +149,8 @@ python benchmarks/jet/invariants.py         # F6 도메인 규칙 검사 (깨끗
 python benchmarks/jet/mutation.py --report  # F6 결과 요약 (다시 재려면 --report 없이, 집 PC 약 5분)
 python benchmarks/contract/invariants.py    # F7 계약서 도메인 규칙 (깨끗한 코드 = 위반 0개)
 python benchmarks/contract/mutation.py --report  # F7 결과 요약
+python benchmarks/xbrl/rec_invariants.py   # F10 XBRL 추천기 도메인 규칙 (xbrl-checker 가상환경 파이썬으로)
+python benchmarks/xbrl/rec_mutation.py --report  # F10 결과 요약
 python -m aieval.review.mutant_review --report   # F8 세 방법 비교 (저장본, 비용 0)
 python -m aieval.review.mutant_review --stability  # F9 AI 흔들림 (저장본, 비용 0)
 ```
