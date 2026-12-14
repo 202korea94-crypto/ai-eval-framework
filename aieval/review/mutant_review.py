@@ -5,7 +5,7 @@
     python -m aieval.review.mutant_review --domain xbrl --repo ../xbrl-checker --n 72   # F11: 추천기 살아남은 돌연변이 전부
     python -m aieval.review.mutant_review --report                                     # 두 도메인 표 (저장본만)
 
-왜: F3 은 AI 를 '사람이 고른 버그 13개'로, F6·F7 은 테스트·규칙을 '기계가 만든 돌연변이'로 쟀다. 버그 묶음이 달라 비교할 수 없었다.
+왜: F3 은 AI 를 '실제·사람이 정한 버그 7개'로, F6·F7 은 테스트·규칙을 '기계가 만든 돌연변이'로 쟀다. 버그 묶음이 달라 비교할 수 없었다.
     여기서는 F6·F7 의 돌연변이 중 '결과가 실제로 바뀐 것'에서 무작위로 뽑아 AI 에게도 똑같이 보여 준다.
 
 공정성

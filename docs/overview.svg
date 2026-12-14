@@ -53,7 +53,7 @@
   <rect x="726" y="248" width="234" height="112" rx="10" fill="#fff7ed" stroke="#fed7aa"/>
   <text x="742" y="274" font-size="14" font-weight="700" fill="#9a3412">측정 기준이 순위를 바꿈</text>
   <text x="742" y="298" font-size="12.5" fill="#374151">AI: 돌연변이 90% vs</text>
-  <text x="742" y="320" font-size="12.5" fill="#374151">사람이 고른 실제 버그 57%</text>
+  <text x="742" y="320" font-size="12.5" fill="#374151">실제·사람이 정한 버그 57%</text>
   <text x="742" y="344" font-size="12" fill="#6b7280">→ 두 기준을 함께 보고</text>
 
   <rect x="726" y="372" width="234" height="104" rx="10" fill="#fef2f2" stroke="#fecaca"/>
