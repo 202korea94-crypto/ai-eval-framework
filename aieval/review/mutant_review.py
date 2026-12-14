@@ -2,6 +2,7 @@
 
     python -m aieval.review.mutant_review --domain jet --repo ../jet-assistant          # 표본 25개, AI 비용 발생
     python -m aieval.review.mutant_review --domain contract --repo ../contract-to-action
+    python -m aieval.review.mutant_review --domain xbrl --repo ../xbrl-checker --n 72   # F11: 추천기 살아남은 돌연변이 전부
     python -m aieval.review.mutant_review --report                                     # 두 도메인 표 (저장본만)
 
 왜: F3 은 AI 를 '사람이 고른 버그 13개'로, F6·F7 은 테스트·규칙을 '기계가 만든 돌연변이'로 쟀다. 버그 묶음이 달라 비교할 수 없었다.
@@ -115,8 +116,12 @@ def same_structure(a: str, b: str) -> bool:
 
 # ---------- 표본·검토·채점 ----------
 
+# 도메인 → 돌연변이 설정 파일. XBRL 은 검사기(F1~F5)와 추천기(F10)가 한 폴더에 있어 추천기 쪽 파일 이름이 다르다.
+SPEC_FILES = {"jet": "mutation.py", "contract": "mutation.py", "xbrl": "rec_mutation.py"}
+
+
 def load_spec(domain: str):
-    p = ROOT / "benchmarks" / domain / "mutation.py"
+    p = ROOT / "benchmarks" / domain / SPEC_FILES[domain]
     sp = importlib.util.spec_from_file_location(f"{domain}_mutation", p)
     mod = importlib.util.module_from_spec(sp)
     sp.loader.exec_module(mod)
@@ -227,6 +232,9 @@ def _table(name, rows, data):
     print(f"  기존 테스트 {c(t)} ({c(t) / n:.0%}) · 도메인 규칙 {c(i)} ({c(i) / n:.0%}) · AI 검토자 {c(a)} ({c(a) / n:.0%})")
     print(f"  테스트+규칙 {c(lambda r: t(r) or i(r))} ({c(lambda r: t(r) or i(r)) / n:.0%}) · 셋 다 합치면 {c(lambda r: t(r) or i(r) or a(r))} ({c(lambda r: t(r) or i(r) or a(r)) / n:.0%})")
     print(f"  AI 만 잡은 것 {c(lambda r: a(r) and not t(r) and not i(r))} · 아무도 못 잡은 것 {c(lambda r: not (t(r) or i(r) or a(r)))}")
+    gap = c(lambda r: not (t(r) or i(r)))
+    if gap:   # 이 실험의 핵심 질문: 테스트·규칙의 빈틈을 AI 가 메우나
+        print(f"  테스트·규칙이 놓친 {gap}개 중 AI 가 잡은 것 {c(lambda r: a(r) and not (t(r) or i(r)))}")
 
 
 def stability(domains=("jet", "contract")) -> None:
@@ -272,7 +280,7 @@ def stability(domains=("jet", "contract")) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--domain", choices=["jet", "contract"])
+    ap.add_argument("--domain", choices=list(SPEC_FILES))
     ap.add_argument("--repo", type=Path)
     ap.add_argument("--n", type=int, default=25)
     ap.add_argument("--model", default=MODEL)
